@@ -9,6 +9,41 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+
+  <!-- MODAL 5: Quyền lợi Tu luyện (Bảng Tu Vi) -->
+  <div id="modal-tiers" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700/80 rounded-2xl max-w-md w-full shadow-2xl">
+      <div class="p-5 border-b border-slate-800 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i data-lucide="crown" class="w-5 h-5 text-amber-400"></i>
+          <h3 class="text-lg font-bold text-white">Cấp bậc Tu Vi & Ưu đãi</h3>
+        </div>
+        <button data-close="modal-tiers" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="p-5 space-y-2.5 text-sm">
+        <div class="flex items-center justify-between p-3 rounded-xl bg-slate-950/70 border border-slate-800">
+          <div><span class="font-semibold text-slate-200">1. Luyện Khí</span> <span class="text-xs text-slate-500">(Mặc định)</span></div>
+          <span class="text-xs text-slate-400">Giá gốc</span>
+        </div>
+        <div class="flex items-center justify-between p-3 rounded-xl bg-slate-950/70 border border-slate-800">
+          <div><span class="font-semibold text-cyan-300">2. Trúc Cơ</span> <span class="text-xs text-slate-500">(≥ 500.000đ)</span></div>
+          <span class="text-xs font-semibold text-emerald-400">Giảm 5% toàn site</span>
+        </div>
+        <div class="flex items-center justify-between p-3 rounded-xl bg-slate-950/70 border border-slate-800">
+          <div><span class="font-semibold text-indigo-300">3. Kim Đan</span> <span class="text-xs text-slate-500">(≥ 2.000.000đ)</span></div>
+          <span class="text-xs font-semibold text-emerald-400">Giảm 10% toàn site</span>
+        </div>
+        <div class="flex items-center justify-between p-3 rounded-xl bg-slate-950/70 border border-amber-500/30">
+          <div><span class="font-semibold text-amber-300">4. Độ Kiếp</span> <span class="text-xs text-slate-500">(≥ 5.000.000đ)</span></div>
+          <span class="text-xs font-semibold text-amber-400">Giảm 15% + API riêng</span>
+        </div>
+        <p class="text-xs text-slate-400 pt-2">Hệ thống tự động cộng dồn tổng nạp để thăng cấp Tu Vi và áp dụng chiết khấu ngay khi đặt đơn.</p>
+      </div>
+    </div>
+  </div>
+
   <script>
     tailwind.config = {
       theme: {
@@ -85,168 +120,153 @@
     </div>
   </header>
 
-  <main id="top" class="flex-1">
-    <!-- Hero Section -->
-    <section class="relative overflow-hidden border-b border-slate-800/80">
-      <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-indigo-900/30 via-slate-950/0 to-transparent pointer-events-none"></div>
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-10 sm:py-14 relative">
-        <div class="max-w-3xl">
-          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/30 text-indigo-300 text-xs font-medium mb-4">
-            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-            Hệ thống xử lý đơn hàng nhanh • Hỗ trợ 24/7 qua Zalo & Telegram
-          </div>
-          <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-tight">
-            Hệ sinh thái dịch vụ <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-cyan-300 to-emerald-400">Mạng Xã Hội & MMO</span> toàn diện
-          </h1>
-          <p class="mt-4 text-slate-400 text-base sm:text-lg leading-relaxed">
-            Buff Follow TikTok, Tăng Tương Tác Facebook, Instagram, YouTube, mua Kênh & Proxy/VPS tốc độ cao. Xem bảng giá công khai, đặt đơn trực tiếp hoặc nạp ví VietQR duyệt nhanh trong vài phút.
-          </p>
-          <div class="mt-6 flex flex-wrap items-center gap-3">
-            <a href="#services" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm shadow-lg shadow-indigo-600/25 transition">
-              <i data-lucide="rocket" class="w-4 h-4"></i>
-              Xem dịch vụ & Đặt đơn
-            </a>
-            <button id="hero-deposit-btn" type="button" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-semibold text-sm transition">
-              <i data-lucide="qr-code" class="w-4 h-4 text-cyan-400"></i>
-              Nạp tiền VietQR
-            </button>
-            <button id="hero-affiliate-btn" type="button" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 font-medium text-sm transition">
-              <i data-lucide="gift" class="w-4 h-4 text-amber-400"></i>
-              Kiếm tiền Affiliate 15%
-            </button>
-          </div>
-        </div>
-
-        <!-- Quick Stats -->
-        <div class="mt-10 grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-          <div class="p-4 rounded-2xl bg-slate-900/70 border border-slate-800">
-            <div class="text-xs text-slate-400">Dịch vụ hoạt động</div>
-            <div class="mt-1 text-xl sm:text-2xl font-bold text-white" id="stat-services">12+</div>
-          </div>
-          <div class="p-4 rounded-2xl bg-slate-900/70 border border-slate-800">
-            <div class="text-xs text-slate-400">Chính sách bảo hành</div>
-            <div class="mt-1 text-xl sm:text-2xl font-bold text-emerald-400">Minh bạch</div>
-          </div>
-          <div class="p-4 rounded-2xl bg-slate-900/70 border border-slate-800">
-            <div class="text-xs text-slate-400">Thanh toán</div>
-            <div class="mt-1 text-xl sm:text-2xl font-bold text-cyan-400">VietQR 0đ phí</div>
-          </div>
-          <div class="p-4 rounded-2xl bg-slate-900/70 border border-slate-800">
-            <div class="text-xs text-slate-400">Hạng hiện tại của bạn</div>
-            <div class="mt-1 text-xl sm:text-2xl font-bold text-amber-400" id="stat-tier">Luyện Khí (0%)</div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Services Catalog -->
-    <section id="services" class="max-w-7xl mx-auto px-4 sm:px-6 py-10">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-        <div>
-          <h2 class="text-2xl font-bold text-white">Danh sách dịch vụ</h2>
-          <p class="text-sm text-slate-400 mt-1">Chọn dịch vụ để xem bảng giá chi tiết theo từng server và đặt đơn ngay.</p>
-        </div>
-        <!-- Mobile Search -->
-        <div class="md:hidden relative">
-          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-          <input id="mobile-search" type="text" placeholder="Tìm dịch vụ..." class="w-full bg-slate-900 border border-slate-700 rounded-xl pl-10 pr-4 py-2 text-sm text-slate-200 placeholder-slate-500 focus:outline-none focus:border-indigo-500" />
-        </div>
-      </div>
-
-      <!-- Category Tabs -->
-      <div id="category-tabs" class="flex items-center gap-2 overflow-x-auto pb-3 mb-6"></div>
-
-      <!-- Services Grid -->
-      <div id="services-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
-
-      <!-- Empty State -->
-      <div id="empty-services" class="hidden text-center py-14 border border-dashed border-slate-800 rounded-2xl">
-        <i data-lucide="search-x" class="w-10 h-10 text-slate-500 mx-auto mb-3"></i>
-        <p class="text-slate-300 font-medium">Không tìm thấy dịch vụ phù hợp</p>
-        <button id="btn-reset-filter" type="button" class="mt-3 text-sm text-indigo-400 hover:underline">Xem tất cả dịch vụ</button>
-      </div>
-    </section>
-
-    <!-- Community & Gamification (Bảng Tu Vi & Affiliate) -->
-    <section class="max-w-7xl mx-auto px-4 sm:px-6 pb-14">
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <!-- Bảng Tu Vi -->
-        <div class="p-6 rounded-2xl bg-slate-900/70 border border-slate-800">
-          <div class="flex items-center justify-between mb-4">
-            <div class="flex items-center gap-2.5">
-              <div class="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center">
-                <i data-lucide="crown" class="w-5 h-5 text-amber-400"></i>
-              </div>
-              <div>
-                <h3 class="font-bold text-white">Bảng Tu Vi (Cấp bậc VIP)</h3>
-                <p class="text-xs text-slate-400">Tích lũy tổng nạp để tự động giảm giá mọi đơn hàng</p>
-              </div>
+  <main id="top" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <!-- CỘT TRÁI / CHÍNH: Hero + Dịch vụ + Affiliate -->
+      <div class="lg:col-span-8 xl:col-span-9 space-y-8 min-w-0">
+        <!-- Hero Banner -->
+        <section class="relative overflow-hidden rounded-2xl border border-slate-800/90 bg-gradient-to-br from-indigo-950/70 via-slate-900 to-slate-950 p-6 sm:p-8">
+          <div class="absolute -top-24 -right-24 w-72 h-72 bg-indigo-600/20 rounded-full blur-3xl pointer-events-none"></div>
+          <div class="relative z-10 max-w-2xl">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/15 border border-indigo-500/30 text-indigo-300 text-xs font-medium mb-3">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+              Xử lý đơn nhanh • Hỗ trợ 24/7 qua Zalo & Telegram
+            </div>
+            <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-white leading-tight">
+              Hệ sinh thái dịch vụ <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-cyan-300 to-emerald-400">Mạng Xã Hội & MMO</span> toàn diện
+            </h1>
+            <p class="mt-3 text-slate-300/90 text-sm sm:text-base leading-relaxed">
+              Buff Follow TikTok, Tăng Tương Tác Facebook, Instagram, YouTube, Kênh & Proxy sạch. Xem bảng giá công khai, đặt đơn trực tiếp hoặc nạp ví VietQR duyệt nhanh.
+            </p>
+            <div class="mt-5 flex flex-wrap items-center gap-2.5">
+              <a href="#services" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm shadow-lg shadow-indigo-600/25 transition">
+                <i data-lucide="rocket" class="w-4 h-4"></i>
+                Đặt đơn ngay
+              </a>
+              <button id="hero-deposit-btn" type="button" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-semibold text-sm transition">
+                <i data-lucide="qr-code" class="w-4 h-4 text-cyan-400"></i>
+                Nạp tiền VietQR
+              </button>
+              <button id="hero-affiliate-btn" type="button" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 text-slate-300 font-medium text-sm transition">
+                <i data-lucide="gift" class="w-4 h-4 text-amber-400"></i>
+                Kiếm tiền Affiliate 15%
+              </button>
             </div>
           </div>
-          <div class="space-y-2.5 text-sm">
-            <div class="flex items-center justify-between p-3 rounded-xl bg-slate-950/60 border border-slate-800/80">
-              <div class="flex items-center gap-2.5">
-                <span class="w-6 h-6 rounded-lg bg-slate-800 text-slate-300 text-xs font-bold flex items-center justify-center">1</span>
-                <span class="font-semibold text-slate-200">Luyện Khí</span>
-                <span class="text-xs text-slate-500">(Mặc định)</span>
-              </div>
-              <span class="text-xs font-medium text-slate-400">Giá gốc</span>
+
+          <!-- Quick Stats -->
+          <div class="mt-6 pt-5 border-t border-slate-800/80 grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="p-3 rounded-xl bg-slate-950/60 border border-slate-800/80">
+              <div class="text-[11px] text-slate-400">Dịch vụ hoạt động</div>
+              <div class="mt-0.5 text-lg font-bold text-white" id="stat-services">6 nhóm</div>
             </div>
-            <div class="flex items-center justify-between p-3 rounded-xl bg-slate-950/60 border border-slate-800/80">
-              <div class="flex items-center gap-2.5">
-                <span class="w-6 h-6 rounded-lg bg-cyan-500/20 text-cyan-300 text-xs font-bold flex items-center justify-center">2</span>
-                <span class="font-semibold text-cyan-300">Trúc Cơ</span>
-                <span class="text-xs text-slate-500">(Tổng nạp ≥ 500.000đ)</span>
-              </div>
-              <span class="text-xs font-semibold text-emerald-400">Giảm 5% toàn site</span>
+            <div class="p-3 rounded-xl bg-slate-950/60 border border-slate-800/80">
+              <div class="text-[11px] text-slate-400">Bảo hành</div>
+              <div class="mt-0.5 text-lg font-bold text-emerald-400">Minh bạch</div>
             </div>
-            <div class="flex items-center justify-between p-3 rounded-xl bg-slate-950/60 border border-slate-800/80">
-              <div class="flex items-center gap-2.5">
-                <span class="w-6 h-6 rounded-lg bg-indigo-500/20 text-indigo-300 text-xs font-bold flex items-center justify-center">3</span>
-                <span class="font-semibold text-indigo-300">Kim Đan</span>
-                <span class="text-xs text-slate-500">(Tổng nạp ≥ 2.000.000đ)</span>
-              </div>
-              <span class="text-xs font-semibold text-emerald-400">Giảm 10% toàn site</span>
+            <div class="p-3 rounded-xl bg-slate-950/60 border border-slate-800/80">
+              <div class="text-[11px] text-slate-400">Thanh toán</div>
+              <div class="mt-0.5 text-lg font-bold text-cyan-400">VietQR 0đ phí</div>
             </div>
-            <div class="flex items-center justify-between p-3 rounded-xl bg-slate-950/60 border border-amber-500/20">
-              <div class="flex items-center gap-2.5">
-                <span class="w-6 h-6 rounded-lg bg-amber-500/20 text-amber-300 text-xs font-bold flex items-center justify-center">4</span>
-                <span class="font-semibold text-amber-300">Độ Kiếp (Đại Lý)</span>
-                <span class="text-xs text-slate-500">(Tổng nạp ≥ 5.000.000đ)</span>
-              </div>
-              <span class="text-xs font-semibold text-amber-400">Giảm 15% + API riêng</span>
+            <div class="p-3 rounded-xl bg-slate-950/60 border border-slate-800/80">
+              <div class="text-[11px] text-slate-400">Tu Vi của bạn</div>
+              <div class="mt-0.5 text-lg font-bold text-amber-400 truncate" id="stat-tier">Luyện Khí (0%)</div>
             </div>
           </div>
-        </div>
+        </section>
+
+        <!-- Services Catalog -->
+        <section id="services">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+            <div>
+              <h2 class="text-xl sm:text-2xl font-bold text-white">Dịch vụ đang cung cấp</h2>
+              <p class="text-xs sm:text-sm text-slate-400 mt-0.5">Chọn dịch vụ để xem bảng giá chi tiết theo từng server và đặt đơn ngay.</p>
+            </div>
+            <!-- Mobile Search -->
+            <div class="md:hidden relative">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input id="mobile-search" type="text" placeholder="Tìm dịch vụ..." class="w-full bg-slate-900 border border-slate-700 rounded-xl pl-10 pr-4 py-2 text-sm text-slate-200 placeholder-slate-500 focus:outline-none focus:border-indigo-500" />
+            </div>
+          </div>
+
+          <!-- Category Tabs -->
+          <div id="category-tabs" class="flex items-center gap-2 overflow-x-auto pb-3 mb-4"></div>
+
+          <!-- Services Grid -->
+          <div id="services-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+
+          <!-- Empty State -->
+          <div id="empty-services" class="hidden text-center py-12 border border-dashed border-slate-800 rounded-2xl">
+            <i data-lucide="search-x" class="w-10 h-10 text-slate-500 mx-auto mb-3"></i>
+            <p class="text-slate-300 font-medium">Không tìm thấy dịch vụ phù hợp</p>
+            <button id="btn-reset-filter" type="button" class="mt-3 text-sm text-indigo-400 hover:underline">Xem tất cả dịch vụ</button>
+          </div>
+        </section>
 
         <!-- Chương trình Affiliate -->
-        <div class="p-6 rounded-2xl bg-gradient-to-br from-indigo-950/60 via-slate-900/80 to-slate-900 border border-indigo-500/30 flex flex-col justify-between">
-          <div>
-            <div class="flex items-center gap-2.5 mb-3">
-              <div class="w-9 h-9 rounded-xl bg-indigo-500/20 border border-indigo-500/30 flex items-center justify-center">
+        <section class="p-6 rounded-2xl bg-gradient-to-br from-indigo-950/60 via-slate-900/80 to-slate-900 border border-indigo-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+          <div class="max-w-xl">
+            <div class="flex items-center gap-2.5 mb-2">
+              <div class="w-9 h-9 rounded-xl bg-indigo-500/20 border border-indigo-500/30 flex items-center justify-center shrink-0">
                 <i data-lucide="share-2" class="w-5 h-5 text-indigo-300"></i>
               </div>
               <div>
-                <h3 class="font-bold text-white">Affiliate — Giới thiệu nhận hoa hồng</h3>
-                <p class="text-xs text-indigo-200/70">Chia sẻ link, nhận đến 15% giá trị mỗi đơn hàng</p>
+                <h3 class="font-bold text-white">Affiliate — Giới thiệu nhận hoa hồng đến 15%</h3>
+                <p class="text-xs text-indigo-200/70">Chia sẻ link cho bạn bè/CTV, hoa hồng cộng thẳng vào ví</p>
               </div>
             </div>
-            <p class="text-sm text-slate-300 leading-relaxed mb-4">
-              Gửi link giới thiệu của bạn cho bạn bè hoặc cộng tác viên. Khi họ phát sinh đơn hàng, hệ thống ghi nhận hoa hồng cộng thẳng vào ví (rút tối thiểu từ 100.000đ hoặc dùng mua dịch vụ).
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              Khi người được giới thiệu phát sinh đơn hàng, bạn nhận ngay hoa hồng để mua dịch vụ hoặc rút về ngân hàng từ 100.000đ.
             </p>
           </div>
-          <div class="p-3.5 rounded-xl bg-slate-950/80 border border-slate-800">
+          <div class="p-3.5 rounded-xl bg-slate-950/80 border border-slate-800 w-full sm:w-80 shrink-0">
             <div class="text-xs text-slate-400 mb-1.5">Link giới thiệu của bạn:</div>
             <div class="flex items-center gap-2">
-              <input id="aff-link-input" type="text" readonly class="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-slate-200 focus:outline-none" />
+              <input id="aff-link-input" type="text" readonly class="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-slate-200 focus:outline-none min-w-0" />
               <button id="btn-copy-aff" type="button" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white shrink-0 transition">
                 Sao chép
               </button>
             </div>
           </div>
-        </div>
+        </section>
       </div>
-    </section>
+
+      <!-- CỘT PHẢI: Bảng Tu Vi (Top Nạp) hiển thị ngay khi vào web -->
+      <aside class="lg:col-span-4 xl:col-span-3 lg:sticky lg:top-20 space-y-4">
+        <div class="rounded-2xl bg-slate-900/90 border border-slate-800 overflow-hidden shadow-xl">
+          <!-- Header Bảng Tu Vi -->
+          <div class="px-4 py-3.5 border-b border-slate-800/90 flex items-center justify-between bg-slate-950/40">
+            <div class="flex items-center gap-2">
+              <i data-lucide="trophy" class="w-4 h-4 text-amber-400"></i>
+              <h2 class="font-bold text-sm text-white">Bảng Tu Vi</h2>
+            </div>
+            <button id="btn-open-tiers" type="button" class="text-xs font-semibold text-indigo-400 hover:text-indigo-300 transition">
+              Tu luyện
+            </button>
+          </div>
+
+          <!-- Danh sách Top Nạp -->
+          <div id="tu-vi-leaderboard" class="p-3 space-y-2"></div>
+
+          <!-- Mốc Tu Vi hiện tại của khách -->
+          <div class="px-4 py-3 border-t border-slate-800/80 bg-slate-950/50 text-xs flex items-center justify-between">
+            <span class="text-slate-400">Tổng nạp của bạn:</span>
+            <strong id="sidebar-user-deposit" class="text-emerald-400">0đ</strong>
+          </div>
+        </div>
+
+        <!-- Box Quyền lợi ngắn gọn -->
+        <div class="p-4 rounded-2xl bg-slate-900/70 border border-slate-800 space-y-2.5 text-xs">
+          <div class="font-bold text-white flex items-center gap-1.5">
+            <i data-lucide="sparkles" class="w-4 h-4 text-amber-400"></i>
+            Đặc quyền thăng cấp Tu Vi
+          </div>
+          <div class="flex justify-between text-slate-300"><span>Trúc Cơ (≥ 500k)</span><span class="text-emerald-400 font-semibold">Giảm 5%</span></div>
+          <div class="flex justify-between text-slate-300"><span>Kim Đan (≥ 2tr)</span><span class="text-emerald-400 font-semibold">Giảm 10%</span></div>
+          <div class="flex justify-between text-slate-300"><span>Độ Kiếp (≥ 5tr)</span><span class="text-amber-400 font-semibold">Giảm 15%</span></div>
+        </div>
+      </aside>
+    </div>
   </main>
 
   <!-- Footer -->
@@ -629,6 +649,64 @@
       ta.remove();
     }
 
+
+    const TOP_DEPOSITORS = [
+      { name: "minhkhang99", total: 12500000 },
+      { name: "tranhuy_mmo", total: 4200000 },
+      { name: "kiet_tiktok", total: 1850000 },
+      { name: "nhathuy2004", total: 780000 },
+      { name: "bodevnguyen", total: 350000 }
+    ];
+
+    function getTierStyle(tierName) {
+      if (tierName === "Độ Kiếp") return { pill: "bg-purple-500/20 text-purple-300 border-purple-500/30", ring: "ring-purple-400/70" };
+      if (tierName === "Kim Đan") return { pill: "bg-indigo-500/20 text-indigo-300 border-indigo-500/30", ring: "ring-indigo-400/70" };
+      if (tierName === "Trúc Cơ") return { pill: "bg-cyan-500/20 text-cyan-300 border-cyan-500/30", ring: "ring-cyan-400/70" };
+      return { pill: "bg-emerald-500/15 text-emerald-300 border-emerald-500/30", ring: "ring-emerald-400/60" };
+    }
+
+    function renderLeaderboard() {
+      const container = document.getElementById("tu-vi-leaderboard");
+      if (!container) return;
+      const combined = [...TOP_DEPOSITORS];
+      if (state.totalDeposited > 0) {
+        const idx = combined.findIndex(u => u.name === state.username);
+        if (idx >= 0) combined[idx].total = Math.max(combined[idx].total, state.totalDeposited);
+        else combined.push({ name: state.username, total: state.totalDeposited, isSelf: true });
+      }
+      const top5 = combined.sort((a, b) => b.total - a.total).slice(0, 5);
+
+      container.innerHTML = top5.map((u, i) => {
+        const rank = i + 1;
+        const tier = getTier(u.total);
+        const st = getTierStyle(tier.name);
+        const rankBadge = rank === 1
+          ? "bg-amber-400 text-slate-950"
+          : rank === 2
+          ? "bg-slate-300 text-slate-950"
+          : rank === 3
+          ? "bg-amber-700 text-amber-100"
+          : "bg-slate-800 text-slate-400";
+        const initial = (u.name || "U").charAt(0).toUpperCase();
+
+        return `
+          <div class="flex items-center justify-between gap-2.5 p-2 rounded-xl hover:bg-slate-800/60 transition ${u.isSelf ? "bg-indigo-500/10 border border-indigo-500/30" : ""}">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="w-5 h-5 rounded-full text-[11px] font-bold flex items-center justify-center shrink-0 ${rankBadge}">${rank}</span>
+              <div class="w-8 h-8 rounded-full bg-slate-800 ring-2 ${st.ring} flex items-center justify-center text-xs font-bold text-white shrink-0">
+                ${initial}
+              </div>
+              <div class="min-w-0">
+                <div class="text-xs font-semibold text-white truncate">${u.name}${u.isSelf ? " (Bạn)" : ""}</div>
+                <span class="inline-block mt-0.5 text-[10px] font-medium px-1.5 py-0.2 rounded border ${st.pill}">• ${tier.name}</span>
+              </div>
+            </div>
+            <div class="text-xs font-bold text-amber-400 shrink-0">${fmtVND(u.total)}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
     // =========================================================================
     // 5. RENDER GIAO DIỆN
     // =========================================================================
@@ -641,6 +719,9 @@
       document.getElementById("nav-order-count").textContent = state.orders.length;
       document.getElementById("stat-services").textContent = SERVICES.length + " nhóm";
       document.getElementById("stat-tier").textContent = `${tier.name} (-${Math.round(tier.discount * 100)}%)`;
+      const sbDep = document.getElementById("sidebar-user-deposit");
+      if (sbDep) sbDep.textContent = fmtVND(state.totalDeposited);
+      renderLeaderboard();
       document.getElementById("aff-link-input").value = `${window.location.origin}${window.location.pathname}?ref=${encodeURIComponent(state.username)}`;
       document.getElementById("link-zalo").href = `https://zalo.me/${SITE_CONFIG.zaloPhone}`;
       document.getElementById("link-telegram").href = `https://t.me/${SITE_CONFIG.telegramUser}`;
@@ -767,283 +848,4 @@
         btn.addEventListener("click", () => {
           state.selectedServer = state.selectedService.servers.find(sv => sv.id === btn.dataset.svId);
           const qtyInput = document.getElementById("order-qty");
-          if (Number(qtyInput.value) < state.selectedServer.min) qtyInput.value = state.selectedServer.min;
-          renderOrderServers();
-          updateOrderPrice();
-        });
-      });
-    }
-
-    function calcOrderTotal() {
-      if (!state.selectedServer) return 0;
-      const qty = Math.max(0, Number(document.getElementById("order-qty").value) || 0);
-      const tier = getTier(state.totalDeposited);
-      const raw = (qty / 1000) * state.selectedServer.pricePer1k;
-      return Math.round(raw * (1 - tier.discount));
-    }
-
-    function updateOrderPrice() {
-      const total = calcOrderTotal();
-      document.getElementById("order-total-price").textContent = fmtVND(total);
-      if (state.qrVisibleForOrder) refreshOrderQR(total);
-    }
-
-    function refreshOrderQR(total) {
-      const memo = `DON ${state.username} ${total}`;
-      document.getElementById("direct-qr-img").src = buildVietQRUrl(total, memo);
-      document.getElementById("qr-bank-name").textContent = SITE_CONFIG.bankId;
-      document.getElementById("qr-acc-no").textContent = SITE_CONFIG.accountNo;
-      document.getElementById("qr-acc-name").textContent = SITE_CONFIG.accountName;
-      document.getElementById("qr-amount").textContent = fmtVND(total);
-      document.getElementById("qr-memo").textContent = memo;
-    }
-
-    function submitOrder(paymentMethod) {
-      const link = document.getElementById("order-target-link").value.trim();
-      const qty = Number(document.getElementById("order-qty").value) || 0;
-      const sv = state.selectedServer;
-
-      if (!link) return showToast("Vui lòng nhập Link hoặc ID cần tăng!", "error");
-      if (qty < sv.min || qty > sv.max) return showToast(`Số lượng phải từ ${sv.min} đến ${sv.max}`, "error");
-
-      const total = calcOrderTotal();
-      if (paymentMethod === "wallet") {
-        if (state.balance < total) {
-          return showToast("Số dư ví không đủ! Hãy nạp thêm hoặc chọn Chuyển khoản đơn này.", "error");
-        }
-        state.balance -= total;
-      }
-
-      const newOrder = {
-        id: "ORD" + Date.now().toString().slice(-6),
-        serviceName: state.selectedService.name,
-        serverName: sv.name,
-        link,
-        qty,
-        total,
-        paymentMethod: paymentMethod === "wallet" ? "Ví trả trước" : "Chuyển khoản trực tiếp",
-        status: paymentMethod === "wallet" ? "Đang xử lý" : "Chờ Admin duyệt CK",
-        createdAt: new Date().toLocaleString("vi-VN")
-      };
-
-      state.orders.unshift(newOrder);
-      saveState();
-      renderHeaderAndStats();
-      closeModal("modal-order");
-      showToast(`Đã tạo đơn ${newOrder.id} thành công!`, "success");
-    }
-
-    // =========================================================================
-    // 7. LOGIC NẠP TIỀN & QUẢN LÝ ĐƠN HÀNG
-    // =========================================================================
-    function refreshDepositQR() {
-      const amt = Math.max(10000, Number(document.getElementById("deposit-amount").value) || 100000);
-      const memo = `NAP ${state.username}`;
-      document.getElementById("deposit-qr-img").src = buildVietQRUrl(amt, memo);
-      document.getElementById("dep-bank").textContent = SITE_CONFIG.bankId;
-      document.getElementById("dep-acc").textContent = SITE_CONFIG.accountNo;
-      document.getElementById("dep-name").textContent = SITE_CONFIG.accountName;
-      document.getElementById("dep-memo").textContent = memo;
-    }
-
-    function renderOrdersModalBody() {
-      const body = document.getElementById("orders-modal-body");
-      const tabOrders = document.getElementById("tab-my-orders");
-      const tabDeps = document.getElementById("tab-my-deposits");
-
-      if (state.ordersTab === "orders") {
-        tabOrders.className = "pb-2.5 font-semibold border-b-2 border-indigo-500 text-white";
-        tabDeps.className = "pb-2.5 font-medium border-b-2 border-transparent text-slate-400 hover:text-white";
-
-        if (!state.orders.length) {
-          body.innerHTML = `<div class="text-center py-10 text-slate-400 text-sm">Bạn chưa có đơn hàng nào.</div>`;
-          return;
-        }
-        body.innerHTML = state.orders.map(o => `
-          <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-2 text-sm">
-            <div class="flex items-center justify-between gap-2">
-              <span class="font-bold text-white">${o.id} — ${o.serviceName}</span>
-              <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full ${
-                o.status.includes("Hoàn thành") ? "bg-emerald-500/20 text-emerald-300" :
-                o.status.includes("Chờ") ? "bg-amber-500/20 text-amber-300" : "bg-indigo-500/20 text-indigo-300"
-              }">${o.status}</span>
-            </div>
-            <div class="text-xs text-slate-400 truncate">Server: ${o.serverName}</div>
-            <div class="text-xs text-slate-400 truncate">Link: <span class="text-slate-200">${o.link}</span></div>
-            <div class="flex items-center justify-between pt-1 text-xs text-slate-400">
-              <span>SL: <strong class="text-white">${o.qty.toLocaleString()}</strong> • ${o.paymentMethod}</span>
-              <strong class="text-emerald-400 text-sm">${fmtVND(o.total)}</strong>
-            </div>
-          </div>
-        `).join("");
-      } else {
-        tabDeps.className = "pb-2.5 font-semibold border-b-2 border-indigo-500 text-white";
-        tabOrders.className = "pb-2.5 font-medium border-b-2 border-transparent text-slate-400 hover:text-white";
-
-        if (!state.deposits.length) {
-          body.innerHTML = `<div class="text-center py-10 text-slate-400 text-sm">Chưa có yêu cầu nạp tiền nào.</div>`;
-          return;
-        }
-        body.innerHTML = state.deposits.map(d => `
-          <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-between gap-3 text-sm">
-            <div>
-              <div class="font-bold text-white">${d.id} • +${fmtVND(d.amount)}</div>
-              <div class="text-xs text-slate-400 mt-0.5">${d.createdAt} • Nội dung: ${d.memo}</div>
-            </div>
-            <div class="flex items-center gap-2 shrink-0">
-              <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full ${
-                d.status === "Đã duyệt" ? "bg-emerald-500/20 text-emerald-300" : "bg-amber-500/20 text-amber-300"
-              }">${d.status}</span>
-              ${d.status === "Chờ duyệt" ? `<button type="button" data-approve-dep="${d.id}" class="btn-demo-approve px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white">Duyệt thử</button>` : ""}
-            </div>
-          </div>
-        `).join("");
-
-        body.querySelectorAll(".btn-demo-approve").forEach(btn => {
-          btn.addEventListener("click", () => {
-            const dep = state.deposits.find(x => x.id === btn.dataset.approveDep);
-            if (dep && dep.status === "Chờ duyệt") {
-              dep.status = "Đã duyệt";
-              state.balance += dep.amount;
-              state.totalDeposited += dep.amount;
-              saveState();
-              renderHeaderAndStats();
-              renderOrdersModalBody();
-              showToast(`Đã cộng ${fmtVND(dep.amount)} vào ví (Demo)!`, "success");
-            }
-          });
-        });
-      }
-    }
-
-    function openModal(id) { document.getElementById(id).classList.remove("hidden"); }
-    function closeModal(id) { document.getElementById(id).classList.add("hidden"); }
-
-    // =========================================================================
-    // 8. KHỞI TẠO & GẮN SỰ KIỆN
-    // =========================================================================
-    document.addEventListener("DOMContentLoaded", () => {
-      loadState();
-      renderHeaderAndStats();
-      renderCategories();
-      renderServices();
-      lucide.createIcons();
-
-      // Search
-      const handleSearch = (val) => {
-        state.searchQuery = val;
-        renderServices();
-      };
-      document.getElementById("global-search").addEventListener("input", (e) => handleSearch(e.target.value));
-      document.getElementById("mobile-search").addEventListener("input", (e) => handleSearch(e.target.value));
-      document.getElementById("btn-reset-filter").addEventListener("click", () => {
-        state.activeCategory = "Tất cả";
-        state.searchQuery = "";
-        document.getElementById("global-search").value = "";
-        document.getElementById("mobile-search").value = "";
-        renderCategories();
-        renderServices();
-      });
-
-      // Ctrl + K focus search
-      document.addEventListener("keydown", (e) => {
-        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
-          e.preventDefault();
-          document.getElementById("global-search").focus();
-        }
-      });
-
-      // Close modal buttons
-      document.querySelectorAll("[data-close]").forEach(btn => {
-        btn.addEventListener("click", () => closeModal(btn.dataset.close));
-      });
-
-      // Order modal events
-      document.getElementById("order-qty").addEventListener("input", updateOrderPrice);
-      document.getElementById("btn-pay-wallet").addEventListener("click", () => submitOrder("wallet"));
-      document.getElementById("btn-pay-qr").addEventListener("click", () => {
-        if (!state.qrVisibleForOrder) {
-          state.qrVisibleForOrder = true;
-          refreshOrderQR(calcOrderTotal());
-          document.getElementById("direct-qr-box").classList.remove("hidden");
-          document.getElementById("btn-pay-qr-label").textContent = "Tôi đã chuyển khoản";
-        } else {
-          submitOrder("qr");
-        }
-      });
-      document.getElementById("btn-copy-order-memo").addEventListener("click", () => {
-        copyText(document.getElementById("qr-memo").textContent);
-      });
-
-      // Deposit modal events
-      const openDeposit = () => { refreshDepositQR(); openModal("modal-deposit"); };
-      document.getElementById("btn-open-deposit").addEventListener("click", openDeposit);
-      document.getElementById("hero-deposit-btn").addEventListener("click", openDeposit);
-      document.getElementById("deposit-amount").addEventListener("input", refreshDepositQR);
-      document.querySelectorAll(".amt-preset").forEach(btn => {
-        btn.addEventListener("click", () => {
-          document.getElementById("deposit-amount").value = btn.dataset.amt;
-          refreshDepositQR();
-        });
-      });
-      document.getElementById("btn-copy-dep-memo").addEventListener("click", () => {
-        copyText(document.getElementById("dep-memo").textContent);
-      });
-      document.getElementById("btn-confirm-deposit").addEventListener("click", () => {
-        const amt = Math.max(10000, Number(document.getElementById("deposit-amount").value) || 100000);
-        state.deposits.unshift({
-          id: "DEP" + Date.now().toString().slice(-5),
-          amount: amt,
-          memo: `NAP ${state.username}`,
-          status: "Chờ duyệt",
-          createdAt: new Date().toLocaleString("vi-VN")
-        });
-        saveState();
-        closeModal("modal-deposit");
-        showToast("Đã gửi yêu cầu nạp tiền! Kiểm tra tại mục Đơn hàng.", "success");
-      });
-
-      // Orders modal events
-      document.getElementById("btn-open-orders").addEventListener("click", () => {
-        renderOrdersModalBody();
-        openModal("modal-orders");
-      });
-      document.getElementById("tab-my-orders").addEventListener("click", () => {
-        state.ordersTab = "orders";
-        renderOrdersModalBody();
-      });
-      document.getElementById("tab-my-deposits").addEventListener("click", () => {
-        state.ordersTab = "deposits";
-        renderOrdersModalBody();
-      });
-
-      // Account modal events
-      document.getElementById("btn-open-account").addEventListener("click", () => {
-        const tier = getTier(state.totalDeposited);
-        document.getElementById("account-username-input").value = state.username;
-        document.getElementById("acc-balance").textContent = fmtVND(state.balance);
-        document.getElementById("acc-total-dep").textContent = fmtVND(state.totalDeposited);
-        document.getElementById("acc-tier").textContent = `${tier.name} (-${Math.round(tier.discount * 100)}%)`;
-        openModal("modal-account");
-      });
-      document.getElementById("btn-save-account").addEventListener("click", () => {
-        const val = document.getElementById("account-username-input").value.trim().replace(/\s+/g, "");
-        if (!val) return showToast("Tên tài khoản không được để trống", "error");
-        state.username = val;
-        saveState();
-        renderHeaderAndStats();
-        closeModal("modal-account");
-        showToast("Đã cập nhật tài khoản!", "success");
-      });
-
-      // Affiliate copy
-      document.getElementById("btn-copy-aff").addEventListener("click", () => {
-        copyText(document.getElementById("aff-link-input").value);
-      });
-      document.getElementById("hero-affiliate-btn").addEventListener("click", () => {
-        document.getElementById("aff-link-input").scrollIntoView({ behavior: "smooth", block: "center" });
-      });
-    });
-  </script>
-</body>
-</html>
+          if (Number(qtyInput.value) < state.selectedServer.min) qtyInput.value = state
