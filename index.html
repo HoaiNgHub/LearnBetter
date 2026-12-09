@@ -41,7 +41,7 @@
 <body class="min-h-screen flex flex-col antialiased selection:bg-indigo-500/30 selection:text-indigo-200">
 
   <!-- Toast Notification -->
-  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+  <div id="toast-container" class="fixed top-4 right-4 z-[100] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
   <!-- Top Navbar -->
   <header class="sticky top-0 z-40 border-b border-slate-800/80 glass">
@@ -395,6 +395,7 @@
         </button>
       </div>
       <div id="account-modal-body" class="p-5 space-y-4">
+        <!-- Auth Form (khi chưa đăng nhập Supabase) -->
         <div id="auth-section" class="space-y-3">
           <div class="flex gap-2 p-1 rounded-xl bg-slate-950 border border-slate-800 text-xs">
             <button id="btn-auth-tab-login" type="button" class="flex-1 py-1.5 rounded-lg bg-indigo-600 text-white font-semibold">Đăng nhập</button>
@@ -412,7 +413,8 @@
             <label for="auth-password" class="block text-xs font-semibold text-slate-300 mb-1">Mật khẩu</label>
             <input id="auth-password" type="password" placeholder="Tối thiểu 6 ký tự" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-indigo-500" />
           </div>
-          <button id="btn-auth-submit" type="button" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm transition">
+          <div id="auth-feedback" class="hidden text-xs rounded-xl p-3 border leading-relaxed"></div>
+          <button id="btn-auth-submit" type="button" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-60 disabled:cursor-not-allowed text-white font-semibold text-sm transition">
             Đăng nhập
           </button>
           <p id="demo-mode-hint" class="hidden text-[11px] text-amber-300/90 bg-amber-500/10 border border-amber-500/20 rounded-lg p-2.5">
@@ -420,6 +422,7 @@
           </p>
         </div>
 
+        <!-- Profile View (khi đã đăng nhập hoặc Demo) -->
         <div id="profile-section" class="hidden space-y-4">
           <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 text-xs space-y-1.5 text-slate-300">
             <div class="flex justify-between"><span>Tài khoản:</span><strong id="acc-username" class="text-white"></strong></div>
@@ -477,7 +480,7 @@
     </div>
   </div>
 
-  <!-- MODAL 6: TRANG QUẢN TRỊ ADMIN -->
+  <!-- MODAL 6: TRANG QUẢN TRỊ ADMIN (Duyệt nạp tiền, Cộng tiền tay, Cập nhật đơn) -->
   <div id="modal-admin" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-slate-900 border border-amber-500/40 rounded-2xl max-w-3xl w-full max-h-[90vh] flex flex-col shadow-2xl">
       <div class="p-5 border-b border-slate-800 flex items-center justify-between">
@@ -507,7 +510,7 @@
 
   <script>
     // =========================================================================
-    // 1. CẤU HÌNH SHOP & SUPABASE
+    // 1. CẤU HÌNH SHOP & SUPABASE (Điền thông tin của bạn tại đây)
     // =========================================================================
     const SITE_CONFIG = {
       siteName: "MMOVIETNAM",
@@ -516,7 +519,8 @@
       accountName: "NGUYEN VAN A",  // Tên chủ tài khoản (viết hoa không dấu)
       telegramUser: "your_telegram",// Username Telegram hỗ trợ (không có @)
       zaloPhone: "0900000000",      // Số Zalo hỗ trợ
-      supabaseUrl: "https://qwgupbpsffkbznhrnkuhs.supabase.co",
+      // Dán URL & Anon Key từ Supabase Project Settings -> API để bật dữ liệu thật:
+      supabaseUrl: "https://qwgupbpsfkbznhrnkuhs.supabase.co",
       supabaseAnonKey: "sb_publishable_-_b6KisiBD7wHHlLfAOMXA_UXnljAWO"
     };
 
@@ -621,8 +625,8 @@
 
     const STORAGE_KEY = "mmo_vietnam_demo_v2";
     let state = {
-      user: null,
-      role: isSupabaseConfigured ? "user" : "admin",
+      user: null,          // Supabase auth user (null nếu chưa login hoặc đang Demo)
+      role: isSupabaseConfigured ? "user" : "admin", // Demo mode cho test nút Admin ngay
       username: "khachhang01",
       balance: 0,
       totalDeposited: 0,
@@ -667,7 +671,7 @@
     }
 
     // =========================================================================
-    // 4. ĐỒNG BỘ DỮ LIỆU VỚI SUPABASE
+    // 4. ĐỒNG BỘ DỮ LIỆU VỚI SUPABASE (Khi đã điền Supabase Key)
     // =========================================================================
     async function syncFromSupabase() {
       if (!sb) return;
@@ -675,6 +679,7 @@
         const { data: { session } } = await sb.auth.getSession();
         state.user = session ? session.user : null;
 
+        // Fetch public leaderboard (top 5 profiles by total_deposited)
         const { data: topRows } = await sb
           .from("profiles")
           .select("username, total_deposited")
@@ -695,6 +700,7 @@
           return;
         }
 
+        // Load own profile
         const { data: prof } = await sb
           .from("profiles")
           .select("*")
@@ -707,6 +713,7 @@
           state.role = prof.role || "user";
         }
 
+        // Load own orders & deposits
         const [{ data: myOrders }, { data: myDeps }] = await Promise.all([
           sb.from("orders").select("*").eq("user_id", state.user.id).order("created_at", { ascending: false }),
           sb.from("deposits").select("*").eq("user_id", state.user.id).order("created_at", { ascending: false })
@@ -714,6 +721,7 @@
         state.orders = (myOrders || []).map(mapDbOrder);
         state.deposits = (myDeps || []).map(mapDbDeposit);
 
+        // If admin, load all pending items
         if (state.role === "admin") {
           await loadAdminData();
         }
@@ -864,6 +872,7 @@
       document.getElementById("link-zalo").href = `https://zalo.me/${SITE_CONFIG.zaloPhone}`;
       document.getElementById("link-telegram").href = `https://t.me/${SITE_CONFIG.telegramUser}`;
 
+      // Show Admin button if role === 'admin'
       const adminBtn = document.getElementById("btn-open-admin");
       if (state.role === "admin") {
         adminBtn.classList.remove("hidden");
@@ -1124,6 +1133,7 @@
         return;
       }
 
+      // Demo mode
       if (paymentMethod === "wallet") state.balance -= total;
       const id = "ORD" + Date.now().toString().slice(-6);
       state.orders.unshift({
@@ -1433,30 +1443,84 @@
       openModal("modal-account");
     }
 
+    function setAuthFeedback(msg, type = "error") {
+      const box = document.getElementById("auth-feedback");
+      if (!box) return;
+      if (!msg) {
+        box.className = "hidden text-xs rounded-xl p-3 border leading-relaxed";
+        box.textContent = "";
+        return;
+      }
+      const cls = type === "success"
+        ? "text-xs rounded-xl p-3 border leading-relaxed bg-emerald-500/10 border-emerald-500/30 text-emerald-300"
+        : "text-xs rounded-xl p-3 border leading-relaxed bg-rose-500/10 border-rose-500/30 text-rose-300";
+      box.className = cls;
+      box.textContent = msg;
+    }
+
     async function handleAuthSubmit() {
-      if (!sb) return;
+      setAuthFeedback("");
+      if (!sb) {
+        const msg = "Chưa kết nối được Supabase (kiểm tra lại mạng hoặc thư viện Supabase).";
+        setAuthFeedback(msg, "error");
+        return showToast(msg, "error");
+      }
       const email = document.getElementById("auth-email").value.trim();
       const password = document.getElementById("auth-password").value;
       const username = document.getElementById("auth-username").value.trim().replace(/\s+/g, "");
 
-      if (!email || !password) return showToast("Vui lòng nhập Email và Mật khẩu", "error");
-
-      if (state.authMode === "signup") {
-        if (!username) return showToast("Vui lòng nhập Username viết liền không dấu", "error");
-        const { error } = await sb.auth.signUp({
-          email,
-          password,
-          options: { data: { username } }
-        });
-        if (error) return showToast("Lỗi đăng ký: " + error.message, "error");
-        showToast("Đăng ký thành công! Đang đăng nhập...", "success");
-      } else {
-        const { error } = await sb.auth.signInWithPassword({ email, password });
-        if (error) return showToast("Sai email hoặc mật khẩu: " + error.message, "error");
-        showToast("Đăng nhập thành công!", "success");
+      if (!email || !password) {
+        setAuthFeedback("Vui lòng nhập đầy đủ Email và Mật khẩu.", "error");
+        return showToast("Vui lòng nhập Email và Mật khẩu", "error");
       }
-      await syncFromSupabase();
-      closeModal("modal-account");
+      if (password.length < 6) {
+        setAuthFeedback("Mật khẩu phải có tối thiểu 6 ký tự.", "error");
+        return showToast("Mật khẩu tối thiểu 6 ký tự", "error");
+      }
+      if (state.authMode === "signup" && !username) {
+        setAuthFeedback("Vui lòng nhập Username (viết liền không dấu).", "error");
+        return showToast("Vui lòng nhập Username", "error");
+      }
+
+      const btn = document.getElementById("btn-auth-submit");
+      btn.disabled = true;
+      btn.textContent = "Đang xử lý...";
+
+      try {
+        if (state.authMode === "signup") {
+          const { data, error } = await sb.auth.signUp({
+            email,
+            password,
+            options: { data: { username } }
+          });
+          if (error) {
+            setAuthFeedback("Lỗi đăng ký: " + error.message, "error");
+            return showToast("Lỗi đăng ký: " + error.message, "error");
+          }
+          if (data && data.user && !data.session) {
+            const notice = "Đăng ký thành công! Vui lòng kiểm tra hộp thư Email để bấm link xác nhận tài khoản (hoặc tắt 'Confirm email' trong Supabase > Authentication > Providers > Email để đăng nhập luôn).";
+            setAuthFeedback(notice, "success");
+            return showToast("Đã tạo tài khoản! Hãy kiểm tra Email xác nhận.", "success");
+          }
+          showToast("Đăng ký thành công! Đang đăng nhập...", "success");
+        } else {
+          const { error } = await sb.auth.signInWithPassword({ email, password });
+          if (error) {
+            setAuthFeedback("Đăng nhập thất bại: " + error.message, "error");
+            return showToast("Sai email hoặc mật khẩu: " + error.message, "error");
+          }
+          showToast("Đăng nhập thành công!", "success");
+        }
+        await syncFromSupabase();
+        closeModal("modal-account");
+      } catch (err) {
+        const msg = "Lỗi kết nối: " + (err && err.message ? err.message : String(err));
+        setAuthFeedback(msg, "error");
+        showToast(msg, "error");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = state.authMode === "signup" ? "Tạo tài khoản" : "Đăng nhập";
+      }
     }
 
     function openModal(id) { document.getElementById(id).classList.remove("hidden"); }
@@ -1493,6 +1557,7 @@
         btn.addEventListener("click", () => closeModal(btn.dataset.close));
       });
 
+      // Order modal
       document.getElementById("order-qty").addEventListener("input", updateOrderPrice);
       document.getElementById("btn-pay-wallet").addEventListener("click", () => submitOrder("wallet"));
       document.getElementById("btn-pay-qr").addEventListener("click", () => {
@@ -1507,6 +1572,7 @@
       });
       document.getElementById("btn-copy-order-memo").addEventListener("click", () => copyText(document.getElementById("qr-memo").textContent));
 
+      // Deposit modal
       const openDeposit = () => { if (!requireAuthIfSupabase()) return; refreshDepositQR(); openModal("modal-deposit"); };
       document.getElementById("btn-open-deposit").addEventListener("click", openDeposit);
       document.getElementById("hero-deposit-btn").addEventListener("click", openDeposit);
@@ -1517,10 +1583,12 @@
       document.getElementById("btn-copy-dep-memo").addEventListener("click", () => copyText(document.getElementById("dep-memo").textContent));
       document.getElementById("btn-confirm-deposit").addEventListener("click", submitDeposit);
 
+      // Orders modal
       document.getElementById("btn-open-orders").addEventListener("click", () => { renderOrdersModalBody(); openModal("modal-orders"); });
       document.getElementById("tab-my-orders").addEventListener("click", () => { state.ordersTab = "orders"; renderOrdersModalBody(); });
       document.getElementById("tab-my-deposits").addEventListener("click", () => { state.ordersTab = "deposits"; renderOrdersModalBody(); });
 
+      // Admin modal
       document.getElementById("btn-open-admin").addEventListener("click", async () => {
         if (sb) await loadAdminData();
         renderAdminModalBody();
@@ -1530,9 +1598,11 @@
       document.getElementById("admin-tab-orders").addEventListener("click", () => { state.adminTab = "orders"; renderAdminModalBody(); });
       document.getElementById("admin-tab-users").addEventListener("click", () => { state.adminTab = "users"; renderAdminModalBody(); });
 
+      // Account & Auth
       document.getElementById("btn-open-account").addEventListener("click", openAccountModal);
       document.getElementById("btn-auth-tab-login").addEventListener("click", () => {
         state.authMode = "login";
+        setAuthFeedback("");
         document.getElementById("btn-auth-tab-login").className = "flex-1 py-1.5 rounded-lg bg-indigo-600 text-white font-semibold";
         document.getElementById("btn-auth-tab-signup").className = "flex-1 py-1.5 rounded-lg text-slate-400 hover:text-white font-semibold";
         document.getElementById("auth-username-wrap").classList.add("hidden");
@@ -1540,12 +1610,16 @@
       });
       document.getElementById("btn-auth-tab-signup").addEventListener("click", () => {
         state.authMode = "signup";
+        setAuthFeedback("");
         document.getElementById("btn-auth-tab-signup").className = "flex-1 py-1.5 rounded-lg bg-indigo-600 text-white font-semibold";
         document.getElementById("btn-auth-tab-login").className = "flex-1 py-1.5 rounded-lg text-slate-400 hover:text-white font-semibold";
         document.getElementById("auth-username-wrap").classList.remove("hidden");
         document.getElementById("btn-auth-submit").textContent = "Tạo tài khoản";
       });
       document.getElementById("btn-auth-submit").addEventListener("click", handleAuthSubmit);
+      document.getElementById("auth-password").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") handleAuthSubmit();
+      });
       document.getElementById("btn-save-account").addEventListener("click", () => {
         const val = document.getElementById("account-username-input").value.trim().replace(/\s+/g, "");
         if (!val) return showToast("Tên tài khoản không được để trống", "error");
@@ -1566,6 +1640,7 @@
         }
       });
 
+      // Tu Vi & Affiliate
       document.getElementById("btn-open-tiers").addEventListener("click", () => openModal("modal-tiers"));
       document.getElementById("btn-copy-aff").addEventListener("click", () => copyText(document.getElementById("aff-link-input").value));
       document.getElementById("hero-affiliate-btn").addEventListener("click", () => {
