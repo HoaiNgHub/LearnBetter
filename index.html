@@ -9,41 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
-
-  <!-- MODAL 5: Quyền lợi Tu luyện (Bảng Tu Vi) -->
-  <div id="modal-tiers" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-slate-900 border border-slate-700/80 rounded-2xl max-w-md w-full shadow-2xl">
-      <div class="p-5 border-b border-slate-800 flex items-center justify-between">
-        <div class="flex items-center gap-2">
-          <i data-lucide="crown" class="w-5 h-5 text-amber-400"></i>
-          <h3 class="text-lg font-bold text-white">Cấp bậc Tu Vi & Ưu đãi</h3>
-        </div>
-        <button data-close="modal-tiers" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
-      </div>
-      <div class="p-5 space-y-2.5 text-sm">
-        <div class="flex items-center justify-between p-3 rounded-xl bg-slate-950/70 border border-slate-800">
-          <div><span class="font-semibold text-slate-200">1. Luyện Khí</span> <span class="text-xs text-slate-500">(Mặc định)</span></div>
-          <span class="text-xs text-slate-400">Giá gốc</span>
-        </div>
-        <div class="flex items-center justify-between p-3 rounded-xl bg-slate-950/70 border border-slate-800">
-          <div><span class="font-semibold text-cyan-300">2. Trúc Cơ</span> <span class="text-xs text-slate-500">(≥ 500.000đ)</span></div>
-          <span class="text-xs font-semibold text-emerald-400">Giảm 5% toàn site</span>
-        </div>
-        <div class="flex items-center justify-between p-3 rounded-xl bg-slate-950/70 border border-slate-800">
-          <div><span class="font-semibold text-indigo-300">3. Kim Đan</span> <span class="text-xs text-slate-500">(≥ 2.000.000đ)</span></div>
-          <span class="text-xs font-semibold text-emerald-400">Giảm 10% toàn site</span>
-        </div>
-        <div class="flex items-center justify-between p-3 rounded-xl bg-slate-950/70 border border-amber-500/30">
-          <div><span class="font-semibold text-amber-300">4. Độ Kiếp</span> <span class="text-xs text-slate-500">(≥ 5.000.000đ)</span></div>
-          <span class="text-xs font-semibold text-amber-400">Giảm 15% + API riêng</span>
-        </div>
-        <p class="text-xs text-slate-400 pt-2">Hệ thống tự động cộng dồn tổng nạp để thăng cấp Tu Vi và áp dụng chiết khấu ngay khi đặt đơn.</p>
-      </div>
-    </div>
-  </div>
-
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
   <script>
     tailwind.config = {
       theme: {
@@ -87,7 +53,7 @@
         </div>
         <div>
           <span id="brand-name" class="font-extrabold text-base sm:text-lg tracking-tight text-white">MMOVIETNAM</span>
-          <span class="hidden sm:inline-block ml-1.5 text-[10px] font-semibold px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">LIVE</span>
+          <span id="mode-badge" class="hidden sm:inline-block ml-1.5 text-[10px] font-semibold px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">LIVE</span>
         </div>
       </a>
 
@@ -99,7 +65,13 @@
       </div>
 
       <!-- Actions -->
-      <div class="flex items-center gap-2 sm:gap-3">
+      <div class="flex items-center gap-2 sm:gap-2.5">
+        <button id="btn-open-admin" type="button" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-xs sm:text-sm font-semibold text-amber-300 transition">
+          <i data-lucide="shield-check" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">Admin</span>
+          <span id="admin-pending-badge" class="px-1.5 py-0.2 rounded-full bg-amber-500 text-slate-950 text-[11px] font-bold">0</span>
+        </button>
+
         <button id="btn-open-deposit" type="button" class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-800 border border-slate-700 text-xs sm:text-sm font-medium text-slate-200 transition">
           <i data-lucide="wallet" class="w-4 h-4 text-emerald-400"></i>
           <span id="nav-balance" class="font-bold text-emerald-400">0đ</span>
@@ -114,7 +86,7 @@
 
         <button id="btn-open-account" type="button" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs sm:text-sm font-semibold text-white shadow-sm shadow-indigo-500/30 transition">
           <i data-lucide="user" class="w-4 h-4"></i>
-          <span id="nav-username" class="max-w-[90px] truncate">Tài khoản</span>
+          <span id="nav-username" class="max-w-[90px] truncate">Đăng nhập</span>
         </button>
       </div>
     </div>
@@ -234,7 +206,6 @@
       <!-- CỘT PHẢI: Bảng Tu Vi (Top Nạp) hiển thị ngay khi vào web -->
       <aside class="lg:col-span-4 xl:col-span-3 lg:sticky lg:top-20 space-y-4">
         <div class="rounded-2xl bg-slate-900/90 border border-slate-800 overflow-hidden shadow-xl">
-          <!-- Header Bảng Tu Vi -->
           <div class="px-4 py-3.5 border-b border-slate-800/90 flex items-center justify-between bg-slate-950/40">
             <div class="flex items-center gap-2">
               <i data-lucide="trophy" class="w-4 h-4 text-amber-400"></i>
@@ -245,17 +216,14 @@
             </button>
           </div>
 
-          <!-- Danh sách Top Nạp -->
           <div id="tu-vi-leaderboard" class="p-3 space-y-2"></div>
 
-          <!-- Mốc Tu Vi hiện tại của khách -->
           <div class="px-4 py-3 border-t border-slate-800/80 bg-slate-950/50 text-xs flex items-center justify-between">
             <span class="text-slate-400">Tổng nạp của bạn:</span>
             <strong id="sidebar-user-deposit" class="text-emerald-400">0đ</strong>
           </div>
         </div>
 
-        <!-- Box Quyền lợi ngắn gọn -->
         <div class="p-4 rounded-2xl bg-slate-900/70 border border-slate-800 space-y-2.5 text-xs">
           <div class="font-bold text-white flex items-center gap-1.5">
             <i data-lucide="sparkles" class="w-4 h-4 text-amber-400"></i>
@@ -302,19 +270,16 @@
       </div>
 
       <div class="p-5 space-y-4">
-        <!-- Server Selection -->
         <div>
           <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">Chọn Server / Gói</label>
           <div id="order-servers-list" class="space-y-2"></div>
         </div>
 
-        <!-- Target Link -->
         <div>
           <label for="order-target-link" class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">Link / ID cần tăng</label>
           <input id="order-target-link" type="text" placeholder="Ví dụ: https://www.tiktok.com/@username" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500" />
         </div>
 
-        <!-- Quantity -->
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label for="order-qty" class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">Số lượng</label>
@@ -326,13 +291,11 @@
           </div>
         </div>
 
-        <!-- Note -->
         <div>
           <label for="order-note" class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">Ghi chú (tùy chọn)</label>
           <input id="order-note" type="text" placeholder="Ghi chú thêm cho Admin..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500" />
         </div>
 
-        <!-- Direct QR Preview (when paying directly) -->
         <div id="direct-qr-box" class="hidden p-4 rounded-xl bg-slate-950 border border-cyan-500/30 space-y-3">
           <div class="flex items-center justify-between">
             <span class="text-xs font-semibold text-cyan-300 uppercase">Quét VietQR để thanh toán đơn này</span>
@@ -350,7 +313,6 @@
           </div>
         </div>
 
-        <!-- Payment Actions -->
         <div class="pt-2 flex flex-col sm:flex-row gap-2.5">
           <button id="btn-pay-wallet" type="button" class="flex-1 py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm transition flex items-center justify-center gap-2">
             <i data-lucide="wallet" class="w-4 h-4"></i>
@@ -400,72 +362,166 @@
         </div>
 
         <button id="btn-confirm-deposit" type="button" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm transition">
-          Tôi đã chuyển khoản (Gửi yêu cầu duyệt)
+          Tôi đã chuyển khoản (Gửi Admin duyệt)
         </button>
       </div>
     </div>
   </div>
 
-  <!-- MODAL 3: Lịch sử đơn hàng & Admin Demo -->
+  <!-- MODAL 3: Lịch sử đơn hàng của khách -->
   <div id="modal-orders" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-slate-900 border border-slate-700/80 rounded-2xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl">
       <div class="p-5 border-b border-slate-800 flex items-center justify-between">
-        <div class="flex items-center gap-3">
-          <h3 class="text-lg font-bold text-white">Quản lý Đơn hàng & Nạp tiền</h3>
-        </div>
+        <h3 class="text-lg font-bold text-white">Đơn hàng & Nạp tiền của tôi</h3>
         <button data-close="modal-orders" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
       <div class="px-5 pt-3 border-b border-slate-800 flex gap-4 text-sm">
         <button id="tab-my-orders" type="button" class="pb-2.5 font-semibold border-b-2 border-indigo-500 text-white">Đơn hàng của tôi</button>
-        <button id="tab-my-deposits" type="button" class="pb-2.5 font-medium border-b-2 border-transparent text-slate-400 hover:text-white">Yêu cầu nạp tiền</button>
+        <button id="tab-my-deposits" type="button" class="pb-2.5 font-medium border-b-2 border-transparent text-slate-400 hover:text-white">Lịch sử nạp tiền</button>
       </div>
       <div id="orders-modal-body" class="p-5 overflow-y-auto space-y-3 flex-1"></div>
     </div>
   </div>
 
-  <!-- MODAL 4: Tài khoản -->
+  <!-- MODAL 4: Tài khoản (Đăng nhập / Đăng ký Supabase hoặc Demo) -->
   <div id="modal-account" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-slate-900 border border-slate-700/80 rounded-2xl max-w-sm w-full shadow-2xl">
       <div class="p-5 border-b border-slate-800 flex items-center justify-between">
-        <h3 class="text-lg font-bold text-white">Thông tin tài khoản</h3>
+        <h3 class="text-lg font-bold text-white">Tài khoản</h3>
         <button data-close="modal-account" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
-      <div class="p-5 space-y-4">
-        <div>
-          <label for="account-username-input" class="block text-xs font-semibold text-slate-300 uppercase mb-1.5">Tên tài khoản (dùng làm nội dung CK)</label>
-          <input id="account-username-input" type="text" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500" />
+      <div id="account-modal-body" class="p-5 space-y-4">
+        <div id="auth-section" class="space-y-3">
+          <div class="flex gap-2 p-1 rounded-xl bg-slate-950 border border-slate-800 text-xs">
+            <button id="btn-auth-tab-login" type="button" class="flex-1 py-1.5 rounded-lg bg-indigo-600 text-white font-semibold">Đăng nhập</button>
+            <button id="btn-auth-tab-signup" type="button" class="flex-1 py-1.5 rounded-lg text-slate-400 hover:text-white font-semibold">Đăng ký</button>
+          </div>
+          <div id="auth-username-wrap" class="hidden">
+            <label for="auth-username" class="block text-xs font-semibold text-slate-300 mb-1">Username (viết liền không dấu)</label>
+            <input id="auth-username" type="text" placeholder="vd: khachhang01" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-indigo-500" />
+          </div>
+          <div>
+            <label for="auth-email" class="block text-xs font-semibold text-slate-300 mb-1">Email</label>
+            <input id="auth-email" type="email" placeholder="you@gmail.com" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-indigo-500" />
+          </div>
+          <div>
+            <label for="auth-password" class="block text-xs font-semibold text-slate-300 mb-1">Mật khẩu</label>
+            <input id="auth-password" type="password" placeholder="Tối thiểu 6 ký tự" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-indigo-500" />
+          </div>
+          <button id="btn-auth-submit" type="button" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm transition">
+            Đăng nhập
+          </button>
+          <p id="demo-mode-hint" class="hidden text-[11px] text-amber-300/90 bg-amber-500/10 border border-amber-500/20 rounded-lg p-2.5">
+            Đang chạy chế độ Demo (chưa điền khóa Supabase trong SITE_CONFIG). Bạn vẫn có thể test Admin Demo ngay.
+          </p>
         </div>
-        <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 text-xs space-y-1.5 text-slate-300">
-          <div class="flex justify-between"><span>Số dư hiện tại:</span><strong id="acc-balance" class="text-emerald-400">0đ</strong></div>
-          <div class="flex justify-between"><span>Tổng đã nạp:</span><strong id="acc-total-dep" class="text-white">0đ</strong></div>
-          <div class="flex justify-between"><span>Cấp bậc (Tu Vi):</span><strong id="acc-tier" class="text-amber-400">Luyện Khí</strong></div>
+
+        <div id="profile-section" class="hidden space-y-4">
+          <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 text-xs space-y-1.5 text-slate-300">
+            <div class="flex justify-between"><span>Tài khoản:</span><strong id="acc-username" class="text-white"></strong></div>
+            <div class="flex justify-between"><span>Vai trò:</span><strong id="acc-role" class="text-indigo-400">Thành viên</strong></div>
+            <div class="flex justify-between"><span>Số dư hiện tại:</span><strong id="acc-balance" class="text-emerald-400">0đ</strong></div>
+            <div class="flex justify-between"><span>Tổng đã nạp:</span><strong id="acc-total-dep" class="text-white">0đ</strong></div>
+            <div class="flex justify-between"><span>Cấp bậc (Tu Vi):</span><strong id="acc-tier" class="text-amber-400">Luyện Khí</strong></div>
+          </div>
+          <div id="demo-username-edit" class="hidden space-y-2">
+            <label for="account-username-input" class="block text-xs font-semibold text-slate-300">Đổi tên Demo (nội dung CK)</label>
+            <div class="flex gap-2">
+              <input id="account-username-input" type="text" class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500" />
+              <button id="btn-save-account" type="button" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white">Lưu</button>
+            </div>
+          </div>
+          <button id="btn-logout" type="button" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-rose-600/80 text-slate-200 hover:text-white font-semibold text-sm transition">
+            Đăng xuất
+          </button>
         </div>
-        <button id="btn-save-account" type="button" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm transition">
-          Lưu tên tài khoản
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 5: Quyền lợi Tu luyện (Bảng Tu Vi) -->
+  <div id="modal-tiers" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700/80 rounded-2xl max-w-md w-full shadow-2xl">
+      <div class="p-5 border-b border-slate-800 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i data-lucide="crown" class="w-5 h-5 text-amber-400"></i>
+          <h3 class="text-lg font-bold text-white">Cấp bậc Tu Vi & Ưu đãi</h3>
+        </div>
+        <button data-close="modal-tiers" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">
+          <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
+      <div class="p-5 space-y-2.5 text-sm">
+        <div class="flex items-center justify-between p-3 rounded-xl bg-slate-950/70 border border-slate-800">
+          <div><span class="font-semibold text-slate-200">1. Luyện Khí</span> <span class="text-xs text-slate-500">(Mặc định)</span></div>
+          <span class="text-xs text-slate-400">Giá gốc</span>
+        </div>
+        <div class="flex items-center justify-between p-3 rounded-xl bg-slate-950/70 border border-slate-800">
+          <div><span class="font-semibold text-cyan-300">2. Trúc Cơ</span> <span class="text-xs text-slate-500">(≥ 500.000đ)</span></div>
+          <span class="text-xs font-semibold text-emerald-400">Giảm 5% toàn site</span>
+        </div>
+        <div class="flex items-center justify-between p-3 rounded-xl bg-slate-950/70 border border-slate-800">
+          <div><span class="font-semibold text-indigo-300">3. Kim Đan</span> <span class="text-xs text-slate-500">(≥ 2.000.000đ)</span></div>
+          <span class="text-xs font-semibold text-emerald-400">Giảm 10% toàn site</span>
+        </div>
+        <div class="flex items-center justify-between p-3 rounded-xl bg-slate-950/70 border border-amber-500/30">
+          <div><span class="font-semibold text-amber-300">4. Độ Kiếp</span> <span class="text-xs text-slate-500">(≥ 5.000.000đ)</span></div>
+          <span class="text-xs font-semibold text-amber-400">Giảm 15% + API riêng</span>
+        </div>
+        <p class="text-xs text-slate-400 pt-2">Hệ thống tự động cộng dồn tổng nạp để thăng cấp Tu Vi và áp dụng chiết khấu ngay khi đặt đơn.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 6: TRANG QUẢN TRỊ ADMIN -->
+  <div id="modal-admin" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-amber-500/40 rounded-2xl max-w-3xl w-full max-h-[90vh] flex flex-col shadow-2xl">
+      <div class="p-5 border-b border-slate-800 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-amber-500/20 border border-amber-500/40 flex items-center justify-center">
+            <i data-lucide="shield-check" class="w-4 h-4 text-amber-400"></i>
+          </div>
+          <div>
+            <h3 class="text-lg font-bold text-white">Bảng Điều Khiển Admin</h3>
+            <p class="text-xs text-slate-400" id="admin-subtitle">Duyệt yêu cầu chuyển khoản & quản lý đơn hàng</p>
+          </div>
+        </div>
+        <button data-close="modal-admin" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="px-5 pt-3 border-b border-slate-800 flex gap-5 text-sm overflow-x-auto">
+        <button id="admin-tab-deposits" type="button" class="pb-2.5 font-semibold border-b-2 border-amber-400 text-amber-300 shrink-0">Duyệt Nạp Tiền</button>
+        <button id="admin-tab-orders" type="button" class="pb-2.5 font-medium border-b-2 border-transparent text-slate-400 hover:text-white shrink-0">Quản lý Đơn Hàng</button>
+        <button id="admin-tab-users" type="button" class="pb-2.5 font-medium border-b-2 border-transparent text-slate-400 hover:text-white shrink-0">Cộng/Trừ Tiền Khách</button>
+      </div>
+
+      <div id="admin-modal-body" class="p-5 overflow-y-auto space-y-3 flex-1"></div>
     </div>
   </div>
 
   <script>
     // =========================================================================
-    // 1. CẤU HÌNH SHOP CỦA BẠN (Chỉnh sửa thông tin tại đây trước khi up GitHub)
+    // 1. CẤU HÌNH SHOP & SUPABASE
     // =========================================================================
     const SITE_CONFIG = {
       siteName: "MMOVIETNAM",
-      bankId: "MB",                 // Mã ngân hàng VietQR (VD: MB, VCB, TCB, ACB, BIDV, TPB...)
+      bankId: "MB",                 // Mã ngân hàng VietQR (VD: MB, VCB, TCB, ACB, BIDV...)
       accountNo: "0123456789",      // Số tài khoản ngân hàng của bạn
       accountName: "NGUYEN VAN A",  // Tên chủ tài khoản (viết hoa không dấu)
       telegramUser: "your_telegram",// Username Telegram hỗ trợ (không có @)
-      zaloPhone: "0900000000"       // Số Zalo hỗ trợ
+      zaloPhone: "0900000000",      // Số Zalo hỗ trợ
+      supabaseUrl: "https://qwgupbpsffkbznhrnkuhs.supabase.co",
+      supabaseAnonKey: "sb_publishable_-_b6KisiBD7wHHlLfAOMXA_UXnljAWO"
     };
 
     // =========================================================================
-    // 2. DANH SÁCH DỊCH VỤ & SERVER (Tự do thêm/sửa giá bán tại đây)
+    // 2. DANH SÁCH DỊCH VỤ & SERVER
     // =========================================================================
     const SERVICES = [
       {
@@ -549,11 +605,24 @@
       }
     ];
 
+    const TOP_DEPOSITORS_FALLBACK = [
+      { name: "minhkhang99", total: 12500000 },
+      { name: "tranhuy_mmo", total: 4200000 },
+      { name: "kiet_tiktok", total: 1850000 },
+      { name: "nhathuy2004", total: 780000 },
+      { name: "bodevnguyen", total: 350000 }
+    ];
+
     // =========================================================================
-    // 3. TRẠNG THÁI ỨNG DỤNG (Lưu tạm trên trình duyệt qua localStorage)
+    // 3. KHỞI TẠO SUPABASE CLIENT & STATE
     // =========================================================================
-    const STORAGE_KEY = "mmo_hub_state_v1";
+    const isSupabaseConfigured = Boolean(SITE_CONFIG.supabaseUrl && SITE_CONFIG.supabaseAnonKey && window.supabase);
+    const sb = isSupabaseConfigured ? window.supabase.createClient(SITE_CONFIG.supabaseUrl, SITE_CONFIG.supabaseAnonKey) : null;
+
+    const STORAGE_KEY = "mmo_vietnam_demo_v2";
     let state = {
+      user: null,
+      role: isSupabaseConfigured ? "user" : "admin",
       username: "khachhang01",
       balance: 0,
       totalDeposited: 0,
@@ -561,13 +630,20 @@
       searchQuery: "",
       orders: [],
       deposits: [],
+      leaderboard: [...TOP_DEPOSITORS_FALLBACK],
+      adminDeposits: [],
+      adminOrders: [],
+      adminUsers: [],
       selectedService: null,
       selectedServer: null,
       qrVisibleForOrder: false,
-      ordersTab: "orders"
+      ordersTab: "orders",
+      adminTab: "deposits",
+      authMode: "login"
     };
 
-    function loadState() {
+    function loadDemoState() {
+      if (isSupabaseConfigured) return;
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
@@ -577,21 +653,128 @@
       } catch (e) {}
     }
 
-    function saveState() {
+    function saveDemoState() {
+      if (isSupabaseConfigured) return;
       try {
-        const toSave = {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
           username: state.username,
           balance: state.balance,
           totalDeposited: state.totalDeposited,
           orders: state.orders,
           deposits: state.deposits
-        };
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
+        }));
       } catch (e) {}
     }
 
     // =========================================================================
-    // 4. HÀM TIỆN ÍCH (Format tiền, cấp bậc Tu Vi, Toast, Copy, VietQR)
+    // 4. ĐỒNG BỘ DỮ LIỆU VỚI SUPABASE
+    // =========================================================================
+    async function syncFromSupabase() {
+      if (!sb) return;
+      try {
+        const { data: { session } } = await sb.auth.getSession();
+        state.user = session ? session.user : null;
+
+        const { data: topRows } = await sb
+          .from("profiles")
+          .select("username, total_deposited")
+          .order("total_deposited", { ascending: false })
+          .limit(5);
+        if (topRows && topRows.length) {
+          state.leaderboard = topRows.map(r => ({ name: r.username, total: Number(r.total_deposited) || 0 }));
+        }
+
+        if (!state.user) {
+          state.username = "Khách";
+          state.balance = 0;
+          state.totalDeposited = 0;
+          state.role = "user";
+          state.orders = [];
+          state.deposits = [];
+          renderAll();
+          return;
+        }
+
+        const { data: prof } = await sb
+          .from("profiles")
+          .select("*")
+          .eq("id", state.user.id)
+          .single();
+        if (prof) {
+          state.username = prof.username || state.user.email.split("@")[0];
+          state.balance = Number(prof.balance) || 0;
+          state.totalDeposited = Number(prof.total_deposited) || 0;
+          state.role = prof.role || "user";
+        }
+
+        const [{ data: myOrders }, { data: myDeps }] = await Promise.all([
+          sb.from("orders").select("*").eq("user_id", state.user.id).order("created_at", { ascending: false }),
+          sb.from("deposits").select("*").eq("user_id", state.user.id).order("created_at", { ascending: false })
+        ]);
+        state.orders = (myOrders || []).map(mapDbOrder);
+        state.deposits = (myDeps || []).map(mapDbDeposit);
+
+        if (state.role === "admin") {
+          await loadAdminData();
+        }
+      } catch (err) {
+        showToast("Lỗi đồng bộ Supabase: " + err.message, "error");
+      }
+      renderAll();
+    }
+
+    async function loadAdminData() {
+      if (!sb || state.role !== "admin") return;
+      const [{ data: deps }, { data: ords }, { data: usrs }] = await Promise.all([
+        sb.from("deposits").select("*").order("created_at", { ascending: false }).limit(50),
+        sb.from("orders").select("*").order("created_at", { ascending: false }).limit(50),
+        sb.from("profiles").select("*").order("total_deposited", { ascending: false }).limit(50)
+      ]);
+      state.adminDeposits = (deps || []).map(mapDbDeposit);
+      state.adminOrders = (ords || []).map(mapDbOrder);
+      state.adminUsers = usrs || [];
+    }
+
+    function mapDbOrder(o) {
+      const statusMap = {
+        pending_payment: "Chờ Admin duyệt CK",
+        processing: "Đang xử lý",
+        completed: "Hoàn thành",
+        canceled: "Đã hủy"
+      };
+      return {
+        id: o.id,
+        shortId: "ORD" + String(o.id).slice(0, 6).toUpperCase(),
+        username: o.username,
+        serviceName: o.service_name,
+        serverName: o.server_name,
+        link: o.target_link,
+        qty: o.quantity,
+        total: Number(o.total),
+        paymentMethod: o.payment_method,
+        rawStatus: o.status,
+        status: statusMap[o.status] || o.status,
+        createdAt: new Date(o.created_at).toLocaleString("vi-VN")
+      };
+    }
+
+    function mapDbDeposit(d) {
+      const statusMap = { pending: "Chờ duyệt", approved: "Đã duyệt", rejected: "Từ chối" };
+      return {
+        id: d.id,
+        shortId: "DEP" + String(d.id).slice(0, 5).toUpperCase(),
+        userId: d.user_id,
+        username: d.username,
+        amount: Number(d.amount),
+        memo: d.memo,
+        rawStatus: d.status,
+        status: statusMap[d.status] || d.status,
+        createdAt: new Date(d.created_at).toLocaleString("vi-VN")
+      };
+    }
+
+    // =========================================================================
+    // 5. HÀM TIỆN ÍCH
     // =========================================================================
     const fmtVND = (n) => Math.round(Number(n) || 0).toLocaleString("vi-VN") + "đ";
 
@@ -600,6 +783,13 @@
       if (totalDep >= 2000000) return { name: "Kim Đan", discount: 0.10 };
       if (totalDep >= 500000) return { name: "Trúc Cơ", discount: 0.05 };
       return { name: "Luyện Khí", discount: 0 };
+    }
+
+    function getTierStyle(tierName) {
+      if (tierName === "Độ Kiếp") return { pill: "bg-purple-500/20 text-purple-300 border-purple-500/30", ring: "ring-purple-400/70" };
+      if (tierName === "Kim Đan") return { pill: "bg-indigo-500/20 text-indigo-300 border-indigo-500/30", ring: "ring-indigo-400/70" };
+      if (tierName === "Trúc Cơ") return { pill: "bg-cyan-500/20 text-cyan-300 border-cyan-500/30", ring: "ring-cyan-400/70" };
+      return { pill: "bg-emerald-500/15 text-emerald-300 border-emerald-500/30", ring: "ring-emerald-400/60" };
     }
 
     function buildVietQRUrl(amount, memo) {
@@ -649,27 +839,51 @@
       ta.remove();
     }
 
+    // =========================================================================
+    // 6. RENDER GIAO DIỆN
+    // =========================================================================
+    function renderAll() {
+      renderHeaderAndStats();
+      renderCategories();
+      renderServices();
+      lucide.createIcons();
+    }
 
-    const TOP_DEPOSITORS = [
-      { name: "minhkhang99", total: 12500000 },
-      { name: "tranhuy_mmo", total: 4200000 },
-      { name: "kiet_tiktok", total: 1850000 },
-      { name: "nhathuy2004", total: 780000 },
-      { name: "bodevnguyen", total: 350000 }
-    ];
+    function renderHeaderAndStats() {
+      const tier = getTier(state.totalDeposited);
+      document.getElementById("brand-name").textContent = SITE_CONFIG.siteName;
+      document.getElementById("footer-brand").textContent = SITE_CONFIG.siteName;
+      document.getElementById("mode-badge").textContent = isSupabaseConfigured ? "LIVE" : "DEMO";
+      document.getElementById("nav-balance").textContent = fmtVND(state.balance);
+      document.getElementById("nav-username").textContent = isSupabaseConfigured && !state.user ? "Đăng nhập" : state.username;
+      document.getElementById("nav-order-count").textContent = state.orders.length;
+      document.getElementById("stat-services").textContent = SERVICES.length + " nhóm";
+      document.getElementById("stat-tier").textContent = `${tier.name} (-${Math.round(tier.discount * 100)}%)`;
+      document.getElementById("sidebar-user-deposit").textContent = fmtVND(state.totalDeposited);
+      document.getElementById("aff-link-input").value = `${window.location.origin}${window.location.pathname}?ref=${encodeURIComponent(state.username)}`;
+      document.getElementById("link-zalo").href = `https://zalo.me/${SITE_CONFIG.zaloPhone}`;
+      document.getElementById("link-telegram").href = `https://t.me/${SITE_CONFIG.telegramUser}`;
 
-    function getTierStyle(tierName) {
-      if (tierName === "Độ Kiếp") return { pill: "bg-purple-500/20 text-purple-300 border-purple-500/30", ring: "ring-purple-400/70" };
-      if (tierName === "Kim Đan") return { pill: "bg-indigo-500/20 text-indigo-300 border-indigo-500/30", ring: "ring-indigo-400/70" };
-      if (tierName === "Trúc Cơ") return { pill: "bg-cyan-500/20 text-cyan-300 border-cyan-500/30", ring: "ring-cyan-400/70" };
-      return { pill: "bg-emerald-500/15 text-emerald-300 border-emerald-500/30", ring: "ring-emerald-400/60" };
+      const adminBtn = document.getElementById("btn-open-admin");
+      if (state.role === "admin") {
+        adminBtn.classList.remove("hidden");
+        adminBtn.classList.add("flex");
+        const depsSource = isSupabaseConfigured ? state.adminDeposits : state.deposits;
+        const pendingCount = depsSource.filter(d => d.status === "Chờ duyệt").length;
+        document.getElementById("admin-pending-badge").textContent = pendingCount;
+      } else {
+        adminBtn.classList.add("hidden");
+        adminBtn.classList.remove("flex");
+      }
+
+      renderLeaderboard();
     }
 
     function renderLeaderboard() {
       const container = document.getElementById("tu-vi-leaderboard");
       if (!container) return;
-      const combined = [...TOP_DEPOSITORS];
-      if (state.totalDeposited > 0) {
+      const combined = [...(isSupabaseConfigured ? state.leaderboard : TOP_DEPOSITORS_FALLBACK)];
+      if (!isSupabaseConfigured && state.totalDeposited > 0) {
         const idx = combined.findIndex(u => u.name === state.username);
         if (idx >= 0) combined[idx].total = Math.max(combined[idx].total, state.totalDeposited);
         else combined.push({ name: state.username, total: state.totalDeposited, isSelf: true });
@@ -680,24 +894,22 @@
         const rank = i + 1;
         const tier = getTier(u.total);
         const st = getTierStyle(tier.name);
-        const rankBadge = rank === 1
-          ? "bg-amber-400 text-slate-950"
-          : rank === 2
-          ? "bg-slate-300 text-slate-950"
-          : rank === 3
-          ? "bg-amber-700 text-amber-100"
+        const rankBadge = rank === 1 ? "bg-amber-400 text-slate-950"
+          : rank === 2 ? "bg-slate-300 text-slate-950"
+          : rank === 3 ? "bg-amber-700 text-amber-100"
           : "bg-slate-800 text-slate-400";
         const initial = (u.name || "U").charAt(0).toUpperCase();
+        const isMe = u.isSelf || (state.user && u.name === state.username);
 
         return `
-          <div class="flex items-center justify-between gap-2.5 p-2 rounded-xl hover:bg-slate-800/60 transition ${u.isSelf ? "bg-indigo-500/10 border border-indigo-500/30" : ""}">
+          <div class="flex items-center justify-between gap-2.5 p-2 rounded-xl hover:bg-slate-800/60 transition ${isMe ? "bg-indigo-500/10 border border-indigo-500/30" : ""}">
             <div class="flex items-center gap-2.5 min-w-0">
               <span class="w-5 h-5 rounded-full text-[11px] font-bold flex items-center justify-center shrink-0 ${rankBadge}">${rank}</span>
               <div class="w-8 h-8 rounded-full bg-slate-800 ring-2 ${st.ring} flex items-center justify-center text-xs font-bold text-white shrink-0">
                 ${initial}
               </div>
               <div class="min-w-0">
-                <div class="text-xs font-semibold text-white truncate">${u.name}${u.isSelf ? " (Bạn)" : ""}</div>
+                <div class="text-xs font-semibold text-white truncate">${u.name}${isMe ? " (Bạn)" : ""}</div>
                 <span class="inline-block mt-0.5 text-[10px] font-medium px-1.5 py-0.2 rounded border ${st.pill}">• ${tier.name}</span>
               </div>
             </div>
@@ -705,26 +917,6 @@
           </div>
         `;
       }).join("");
-    }
-
-    // =========================================================================
-    // 5. RENDER GIAO DIỆN
-    // =========================================================================
-    function renderHeaderAndStats() {
-      const tier = getTier(state.totalDeposited);
-      document.getElementById("brand-name").textContent = SITE_CONFIG.siteName;
-      document.getElementById("footer-brand").textContent = SITE_CONFIG.siteName;
-      document.getElementById("nav-balance").textContent = fmtVND(state.balance);
-      document.getElementById("nav-username").textContent = state.username;
-      document.getElementById("nav-order-count").textContent = state.orders.length;
-      document.getElementById("stat-services").textContent = SERVICES.length + " nhóm";
-      document.getElementById("stat-tier").textContent = `${tier.name} (-${Math.round(tier.discount * 100)}%)`;
-      const sbDep = document.getElementById("sidebar-user-deposit");
-      if (sbDep) sbDep.textContent = fmtVND(state.totalDeposited);
-      renderLeaderboard();
-      document.getElementById("aff-link-input").value = `${window.location.origin}${window.location.pathname}?ref=${encodeURIComponent(state.username)}`;
-      document.getElementById("link-zalo").href = `https://zalo.me/${SITE_CONFIG.zaloPhone}`;
-      document.getElementById("link-telegram").href = `https://t.me/${SITE_CONFIG.telegramUser}`;
     }
 
     function renderCategories() {
@@ -804,8 +996,17 @@
     }
 
     // =========================================================================
-    // 6. LOGIC ĐẶT ĐƠN (VÍ HOẶC CHUYỂN KHOẢN ĐƠN LẺ)
+    // 7. ĐẶT ĐƠN & NẠP TIỀN
     // =========================================================================
+    function requireAuthIfSupabase() {
+      if (isSupabaseConfigured && !state.user) {
+        showToast("Vui lòng đăng nhập tài khoản trước!", "error");
+        openAccountModal();
+        return false;
+      }
+      return true;
+    }
+
     function openOrderModal(serviceId) {
       const service = SERVICES.find(s => s.id === serviceId);
       if (!service) return;
@@ -879,7 +1080,8 @@
       document.getElementById("qr-memo").textContent = memo;
     }
 
-    function submitOrder(paymentMethod) {
+    async function submitOrder(paymentMethod) {
+      if (!requireAuthIfSupabase()) return;
       const link = document.getElementById("order-target-link").value.trim();
       const qty = Number(document.getElementById("order-qty").value) || 0;
       const sv = state.selectedServer;
@@ -888,15 +1090,46 @@
       if (qty < sv.min || qty > sv.max) return showToast(`Số lượng phải từ ${sv.min} đến ${sv.max}`, "error");
 
       const total = calcOrderTotal();
-      if (paymentMethod === "wallet") {
-        if (state.balance < total) {
-          return showToast("Số dư ví không đủ! Hãy nạp thêm hoặc chọn Chuyển khoản đơn này.", "error");
-        }
-        state.balance -= total;
+      if (paymentMethod === "wallet" && state.balance < total) {
+        return showToast("Số dư ví không đủ! Hãy nạp thêm hoặc chọn Chuyển khoản đơn này.", "error");
       }
 
-      const newOrder = {
-        id: "ORD" + Date.now().toString().slice(-6),
+      if (sb) {
+        if (paymentMethod === "wallet") {
+          const { error } = await sb.rpc("place_wallet_order", {
+            p_service_name: state.selectedService.name,
+            p_server_name: sv.name,
+            p_target_link: link,
+            p_quantity: qty,
+            p_total: total
+          });
+          if (error) return showToast("Lỗi đặt đơn: " + error.message, "error");
+        } else {
+          const { error } = await sb.from("orders").insert({
+            user_id: state.user.id,
+            username: state.username,
+            service_name: state.selectedService.name,
+            server_name: sv.name,
+            target_link: link,
+            quantity: qty,
+            total: total,
+            payment_method: "Chuyển khoản trực tiếp",
+            status: "pending_payment"
+          });
+          if (error) return showToast("Lỗi gửi đơn: " + error.message, "error");
+        }
+        await syncFromSupabase();
+        closeModal("modal-order");
+        showToast("Đã tạo đơn thành công!", "success");
+        return;
+      }
+
+      if (paymentMethod === "wallet") state.balance -= total;
+      const id = "ORD" + Date.now().toString().slice(-6);
+      state.orders.unshift({
+        id,
+        shortId: id,
+        username: state.username,
         serviceName: state.selectedService.name,
         serverName: sv.name,
         link,
@@ -905,18 +1138,13 @@
         paymentMethod: paymentMethod === "wallet" ? "Ví trả trước" : "Chuyển khoản trực tiếp",
         status: paymentMethod === "wallet" ? "Đang xử lý" : "Chờ Admin duyệt CK",
         createdAt: new Date().toLocaleString("vi-VN")
-      };
-
-      state.orders.unshift(newOrder);
-      saveState();
-      renderHeaderAndStats();
+      });
+      saveDemoState();
+      renderAll();
       closeModal("modal-order");
-      showToast(`Đã tạo đơn ${newOrder.id} thành công!`, "success");
+      showToast(`Đã tạo đơn ${id} thành công!`, "success");
     }
 
-    // =========================================================================
-    // 7. LOGIC NẠP TIỀN & QUẢN LÝ ĐƠN HÀNG
-    // =========================================================================
     function refreshDepositQR() {
       const amt = Math.max(10000, Number(document.getElementById("deposit-amount").value) || 100000);
       const memo = `NAP ${state.username}`;
@@ -927,6 +1155,45 @@
       document.getElementById("dep-memo").textContent = memo;
     }
 
+    async function submitDeposit() {
+      if (!requireAuthIfSupabase()) return;
+      const amt = Math.max(10000, Number(document.getElementById("deposit-amount").value) || 100000);
+      const memo = `NAP ${state.username}`;
+
+      if (sb) {
+        const { error } = await sb.from("deposits").insert({
+          user_id: state.user.id,
+          username: state.username,
+          amount: amt,
+          memo: memo,
+          status: "pending"
+        });
+        if (error) return showToast("Lỗi gửi yêu cầu: " + error.message, "error");
+        await syncFromSupabase();
+        closeModal("modal-deposit");
+        showToast("Đã gửi yêu cầu nạp tiền lên hệ thống! Chờ Admin duyệt.", "success");
+        return;
+      }
+
+      const id = "DEP" + Date.now().toString().slice(-5);
+      state.deposits.unshift({
+        id,
+        shortId: id,
+        username: state.username,
+        amount: amt,
+        memo,
+        status: "Chờ duyệt",
+        createdAt: new Date().toLocaleString("vi-VN")
+      });
+      saveDemoState();
+      renderAll();
+      closeModal("modal-deposit");
+      showToast("Đã gửi yêu cầu! Bấm nút Admin trên thanh menu để duyệt thử.", "success");
+    }
+
+    // =========================================================================
+    // 8. MODAL LỊCH SỬ KHÁCH & BẢNG ĐIỀU KHIỂN ADMIN
+    // =========================================================================
     function renderOrdersModalBody() {
       const body = document.getElementById("orders-modal-body");
       const tabOrders = document.getElementById("tab-my-orders");
@@ -935,7 +1202,6 @@
       if (state.ordersTab === "orders") {
         tabOrders.className = "pb-2.5 font-semibold border-b-2 border-indigo-500 text-white";
         tabDeps.className = "pb-2.5 font-medium border-b-2 border-transparent text-slate-400 hover:text-white";
-
         if (!state.orders.length) {
           body.innerHTML = `<div class="text-center py-10 text-slate-400 text-sm">Bạn chưa có đơn hàng nào.</div>`;
           return;
@@ -943,7 +1209,7 @@
         body.innerHTML = state.orders.map(o => `
           <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-2 text-sm">
             <div class="flex items-center justify-between gap-2">
-              <span class="font-bold text-white">${o.id} — ${o.serviceName}</span>
+              <span class="font-bold text-white">${o.shortId || o.id} — ${o.serviceName}</span>
               <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full ${
                 o.status.includes("Hoàn thành") ? "bg-emerald-500/20 text-emerald-300" :
                 o.status.includes("Chờ") ? "bg-amber-500/20 text-amber-300" : "bg-indigo-500/20 text-indigo-300"
@@ -960,7 +1226,6 @@
       } else {
         tabDeps.className = "pb-2.5 font-semibold border-b-2 border-indigo-500 text-white";
         tabOrders.className = "pb-2.5 font-medium border-b-2 border-transparent text-slate-400 hover:text-white";
-
         if (!state.deposits.length) {
           body.innerHTML = `<div class="text-center py-10 text-slate-400 text-sm">Chưa có yêu cầu nạp tiền nào.</div>`;
           return;
@@ -968,53 +1233,244 @@
         body.innerHTML = state.deposits.map(d => `
           <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-between gap-3 text-sm">
             <div>
-              <div class="font-bold text-white">${d.id} • +${fmtVND(d.amount)}</div>
+              <div class="font-bold text-white">${d.shortId || d.id} • +${fmtVND(d.amount)}</div>
               <div class="text-xs text-slate-400 mt-0.5">${d.createdAt} • Nội dung: ${d.memo}</div>
             </div>
+            <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full ${
+              d.status === "Đã duyệt" ? "bg-emerald-500/20 text-emerald-300" :
+              d.status === "Từ chối" ? "bg-rose-500/20 text-rose-300" : "bg-amber-500/20 text-amber-300"
+            }">${d.status}</span>
+          </div>
+        `).join("");
+      }
+    }
+
+    function renderAdminModalBody() {
+      const body = document.getElementById("admin-modal-body");
+      const tDep = document.getElementById("admin-tab-deposits");
+      const tOrd = document.getElementById("admin-tab-orders");
+      const tUsr = document.getElementById("admin-tab-users");
+
+      [tDep, tOrd, tUsr].forEach(el => el.className = "pb-2.5 font-medium border-b-2 border-transparent text-slate-400 hover:text-white shrink-0");
+      const activeTab = state.adminTab === "deposits" ? tDep : state.adminTab === "orders" ? tOrd : tUsr;
+      activeTab.className = "pb-2.5 font-semibold border-b-2 border-amber-400 text-amber-300 shrink-0";
+
+      document.getElementById("admin-subtitle").textContent = isSupabaseConfigured
+        ? "Đang kết nối Supabase thật — mọi thao tác cộng tiền áp dụng trực tiếp cho khách"
+        : "Chế độ Demo — khi điền khóa Supabase trong SITE_CONFIG sẽ duyệt được cho tất cả khách";
+
+      if (state.adminTab === "deposits") {
+        const list = isSupabaseConfigured ? state.adminDeposits : state.deposits;
+        if (!list.length) {
+          body.innerHTML = `<div class="text-center py-10 text-slate-400 text-sm">Chưa có yêu cầu nạp tiền nào.</div>`;
+          return;
+        }
+        body.innerHTML = list.map(d => `
+          <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-sm">
+            <div>
+              <div class="font-bold text-white">${d.shortId || d.id} • <span class="text-cyan-300">${d.username}</span> • <span class="text-emerald-400">+${fmtVND(d.amount)}</span></div>
+              <div class="text-xs text-slate-400 mt-0.5">${d.createdAt} • Nội dung CK: <strong class="text-amber-300">${d.memo}</strong></div>
+            </div>
             <div class="flex items-center gap-2 shrink-0">
-              <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full ${
-                d.status === "Đã duyệt" ? "bg-emerald-500/20 text-emerald-300" : "bg-amber-500/20 text-amber-300"
-              }">${d.status}</span>
-              ${d.status === "Chờ duyệt" ? `<button type="button" data-approve-dep="${d.id}" class="btn-demo-approve px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white">Duyệt thử</button>` : ""}
+              ${d.status === "Chờ duyệt" ? `
+                <button type="button" data-admin-approve="${d.id}" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white">Duyệt & Cộng tiền</button>
+                <button type="button" data-admin-reject="${d.id}" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-rose-600 text-xs font-semibold text-slate-300 hover:text-white">Từ chối</button>
+              ` : `<span class="text-xs font-semibold px-2.5 py-1 rounded-full ${d.status === "Đã duyệt" ? "bg-emerald-500/20 text-emerald-300" : "bg-rose-500/20 text-rose-300"}">${d.status}</span>`}
             </div>
           </div>
         `).join("");
 
-        body.querySelectorAll(".btn-demo-approve").forEach(btn => {
+        body.querySelectorAll("[data-admin-approve]").forEach(btn => {
+          btn.addEventListener("click", () => adminHandleDeposit(btn.dataset.adminApprove, true));
+        });
+        body.querySelectorAll("[data-admin-reject]").forEach(btn => {
+          btn.addEventListener("click", () => adminHandleDeposit(btn.dataset.adminReject, false));
+        });
+      } else if (state.adminTab === "orders") {
+        const list = isSupabaseConfigured ? state.adminOrders : state.orders;
+        if (!list.length) {
+          body.innerHTML = `<div class="text-center py-10 text-slate-400 text-sm">Chưa có đơn hàng nào.</div>`;
+          return;
+        }
+        body.innerHTML = list.map(o => `
+          <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-2 text-sm">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-bold text-white">${o.shortId || o.id} • <span class="text-cyan-300">${o.username || state.username}</span> • ${o.serviceName}</span>
+              <strong class="text-emerald-400">${fmtVND(o.total)}</strong>
+            </div>
+            <div class="text-xs text-slate-400 truncate">Server: ${o.serverName} • SL: ${o.qty.toLocaleString()}</div>
+            <div class="text-xs text-slate-400 truncate">Link: <span class="text-slate-200">${o.link}</span></div>
+            <div class="pt-1 flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs text-amber-300">Trạng thái: ${o.status}</span>
+              <div class="flex gap-1.5">
+                <button type="button" data-ord-status="processing" data-ord-id="${o.id}" class="px-2.5 py-1 rounded-lg bg-indigo-600/80 hover:bg-indigo-500 text-xs text-white">Đang chạy</button>
+                <button type="button" data-ord-status="completed" data-ord-id="${o.id}" class="px-2.5 py-1 rounded-lg bg-emerald-600/80 hover:bg-emerald-500 text-xs text-white">Hoàn thành</button>
+                <button type="button" data-ord-status="canceled" data-ord-id="${o.id}" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-rose-600 text-xs text-slate-300 hover:text-white">Hủy</button>
+              </div>
+            </div>
+          </div>
+        `).join("");
+
+        body.querySelectorAll("[data-ord-status]").forEach(btn => {
+          btn.addEventListener("click", () => adminUpdateOrderStatus(btn.dataset.ordId, btn.dataset.ordStatus));
+        });
+      } else {
+        const users = isSupabaseConfigured ? state.adminUsers : [{ id: "demo", username: state.username, email: "demo@local", balance: state.balance, total_deposited: state.totalDeposited }];
+        body.innerHTML = users.map(u => `
+          <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-sm">
+            <div>
+              <div class="font-bold text-white">${u.username} <span class="text-xs font-normal text-slate-400">(${u.email || ""})</span></div>
+              <div class="text-xs text-slate-400 mt-0.5">Số dư: <strong class="text-emerald-400">${fmtVND(u.balance)}</strong> • Tổng nạp: ${fmtVND(u.total_deposited)}</div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <input type="number" id="adj-amt-${u.id}" placeholder="Số tiền (VD: 50000)" class="w-36 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-amber-400" />
+              <button type="button" data-adj-user="${u.id}" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold">Cộng tiền</button>
+            </div>
+          </div>
+        `).join("");
+
+        body.querySelectorAll("[data-adj-user]").forEach(btn => {
           btn.addEventListener("click", () => {
-            const dep = state.deposits.find(x => x.id === btn.dataset.approveDep);
-            if (dep && dep.status === "Chờ duyệt") {
-              dep.status = "Đã duyệt";
-              state.balance += dep.amount;
-              state.totalDeposited += dep.amount;
-              saveState();
-              renderHeaderAndStats();
-              renderOrdersModalBody();
-              showToast(`Đã cộng ${fmtVND(dep.amount)} vào ví (Demo)!`, "success");
-            }
+            const uid = btn.dataset.adjUser;
+            const amt = Number(document.getElementById(`adj-amt-${uid}`).value) || 0;
+            if (!amt) return showToast("Nhập số tiền hợp lệ", "error");
+            adminAdjustBalance(uid, amt);
           });
         });
       }
+    }
+
+    async function adminHandleDeposit(depositId, approve) {
+      if (sb) {
+        const { error } = await sb.rpc(approve ? "approve_deposit" : "reject_deposit", { p_deposit_id: depositId });
+        if (error) return showToast("Lỗi: " + error.message, "error");
+        await syncFromSupabase();
+        renderAdminModalBody();
+        showToast(approve ? "Đã duyệt và cộng tiền vào ví khách!" : "Đã từ chối yêu cầu nạp.", "success");
+        return;
+      }
+      const dep = state.deposits.find(d => d.id === depositId);
+      if (!dep || dep.status !== "Chờ duyệt") return;
+      if (approve) {
+        dep.status = "Đã duyệt";
+        state.balance += dep.amount;
+        state.totalDeposited += dep.amount;
+      } else {
+        dep.status = "Từ chối";
+      }
+      saveDemoState();
+      renderAll();
+      renderAdminModalBody();
+      showToast(approve ? `Đã cộng ${fmtVND(dep.amount)} vào ví!` : "Đã từ chối yêu cầu.", "success");
+    }
+
+    async function adminUpdateOrderStatus(orderId, newStatus) {
+      if (sb) {
+        const { error } = await sb.from("orders").update({ status: newStatus }).eq("id", orderId);
+        if (error) return showToast("Lỗi: " + error.message, "error");
+        await syncFromSupabase();
+        renderAdminModalBody();
+        showToast("Đã cập nhật trạng thái đơn!", "success");
+        return;
+      }
+      const label = { processing: "Đang xử lý", completed: "Hoàn thành", canceled: "Đã hủy" }[newStatus] || newStatus;
+      const ord = state.orders.find(o => o.id === orderId);
+      if (ord) {
+        ord.status = label;
+        saveDemoState();
+        renderAll();
+        renderAdminModalBody();
+        showToast("Đã cập nhật đơn!", "success");
+      }
+    }
+
+    async function adminAdjustBalance(userId, amount) {
+      if (sb) {
+        const { error } = await sb.rpc("admin_add_balance", { p_user_id: userId, p_amount: amount });
+        if (error) return showToast("Lỗi: " + error.message, "error");
+        await syncFromSupabase();
+        renderAdminModalBody();
+        showToast(`Đã cộng ${fmtVND(amount)} cho tài khoản!`, "success");
+        return;
+      }
+      state.balance += amount;
+      if (amount > 0) state.totalDeposited += amount;
+      saveDemoState();
+      renderAll();
+      renderAdminModalBody();
+      showToast(`Đã cộng ${fmtVND(amount)} vào ví Demo!`, "success");
+    }
+
+    // =========================================================================
+    // 9. TÀI KHOẢN (AUTH SUPABASE / DEMO)
+    // =========================================================================
+    function openAccountModal() {
+      const authSec = document.getElementById("auth-section");
+      const profSec = document.getElementById("profile-section");
+      const demoEdit = document.getElementById("demo-username-edit");
+      const demoHint = document.getElementById("demo-mode-hint");
+
+      if (isSupabaseConfigured && !state.user) {
+        authSec.classList.remove("hidden");
+        profSec.classList.add("hidden");
+        demoHint.classList.add("hidden");
+      } else {
+        authSec.classList.add("hidden");
+        profSec.classList.remove("hidden");
+        const tier = getTier(state.totalDeposited);
+        document.getElementById("acc-username").textContent = state.username;
+        document.getElementById("acc-role").textContent = state.role === "admin" ? "Admin (Quản trị)" : "Thành viên";
+        document.getElementById("acc-balance").textContent = fmtVND(state.balance);
+        document.getElementById("acc-total-dep").textContent = fmtVND(state.totalDeposited);
+        document.getElementById("acc-tier").textContent = `${tier.name} (-${Math.round(tier.discount * 100)}%)`;
+        if (!isSupabaseConfigured) {
+          demoEdit.classList.remove("hidden");
+          document.getElementById("account-username-input").value = state.username;
+        } else {
+          demoEdit.classList.add("hidden");
+        }
+      }
+      openModal("modal-account");
+    }
+
+    async function handleAuthSubmit() {
+      if (!sb) return;
+      const email = document.getElementById("auth-email").value.trim();
+      const password = document.getElementById("auth-password").value;
+      const username = document.getElementById("auth-username").value.trim().replace(/\s+/g, "");
+
+      if (!email || !password) return showToast("Vui lòng nhập Email và Mật khẩu", "error");
+
+      if (state.authMode === "signup") {
+        if (!username) return showToast("Vui lòng nhập Username viết liền không dấu", "error");
+        const { error } = await sb.auth.signUp({
+          email,
+          password,
+          options: { data: { username } }
+        });
+        if (error) return showToast("Lỗi đăng ký: " + error.message, "error");
+        showToast("Đăng ký thành công! Đang đăng nhập...", "success");
+      } else {
+        const { error } = await sb.auth.signInWithPassword({ email, password });
+        if (error) return showToast("Sai email hoặc mật khẩu: " + error.message, "error");
+        showToast("Đăng nhập thành công!", "success");
+      }
+      await syncFromSupabase();
+      closeModal("modal-account");
     }
 
     function openModal(id) { document.getElementById(id).classList.remove("hidden"); }
     function closeModal(id) { document.getElementById(id).classList.add("hidden"); }
 
     // =========================================================================
-    // 8. KHỞI TẠO & GẮN SỰ KIỆN
+    // 10. KHỞI TẠO
     // =========================================================================
-    document.addEventListener("DOMContentLoaded", () => {
-      loadState();
-      renderHeaderAndStats();
-      renderCategories();
-      renderServices();
-      lucide.createIcons();
+    document.addEventListener("DOMContentLoaded", async () => {
+      loadDemoState();
+      renderAll();
+      if (isSupabaseConfigured) await syncFromSupabase();
 
-      // Search
-      const handleSearch = (val) => {
-        state.searchQuery = val;
-        renderServices();
-      };
+      const handleSearch = (val) => { state.searchQuery = val; renderServices(); };
       document.getElementById("global-search").addEventListener("input", (e) => handleSearch(e.target.value));
       document.getElementById("mobile-search").addEventListener("input", (e) => handleSearch(e.target.value));
       document.getElementById("btn-reset-filter").addEventListener("click", () => {
@@ -1026,7 +1482,6 @@
         renderServices();
       });
 
-      // Ctrl + K focus search
       document.addEventListener("keydown", (e) => {
         if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
           e.preventDefault();
@@ -1034,12 +1489,10 @@
         }
       });
 
-      // Close modal buttons
       document.querySelectorAll("[data-close]").forEach(btn => {
         btn.addEventListener("click", () => closeModal(btn.dataset.close));
       });
 
-      // Order modal events
       document.getElementById("order-qty").addEventListener("input", updateOrderPrice);
       document.getElementById("btn-pay-wallet").addEventListener("click", () => submitOrder("wallet"));
       document.getElementById("btn-pay-qr").addEventListener("click", () => {
@@ -1052,78 +1505,69 @@
           submitOrder("qr");
         }
       });
-      document.getElementById("btn-copy-order-memo").addEventListener("click", () => {
-        copyText(document.getElementById("qr-memo").textContent);
-      });
+      document.getElementById("btn-copy-order-memo").addEventListener("click", () => copyText(document.getElementById("qr-memo").textContent));
 
-      // Deposit modal events
-      const openDeposit = () => { refreshDepositQR(); openModal("modal-deposit"); };
+      const openDeposit = () => { if (!requireAuthIfSupabase()) return; refreshDepositQR(); openModal("modal-deposit"); };
       document.getElementById("btn-open-deposit").addEventListener("click", openDeposit);
       document.getElementById("hero-deposit-btn").addEventListener("click", openDeposit);
       document.getElementById("deposit-amount").addEventListener("input", refreshDepositQR);
       document.querySelectorAll(".amt-preset").forEach(btn => {
-        btn.addEventListener("click", () => {
-          document.getElementById("deposit-amount").value = btn.dataset.amt;
-          refreshDepositQR();
-        });
+        btn.addEventListener("click", () => { document.getElementById("deposit-amount").value = btn.dataset.amt; refreshDepositQR(); });
       });
-      document.getElementById("btn-copy-dep-memo").addEventListener("click", () => {
-        copyText(document.getElementById("dep-memo").textContent);
-      });
-      document.getElementById("btn-confirm-deposit").addEventListener("click", () => {
-        const amt = Math.max(10000, Number(document.getElementById("deposit-amount").value) || 100000);
-        state.deposits.unshift({
-          id: "DEP" + Date.now().toString().slice(-5),
-          amount: amt,
-          memo: `NAP ${state.username}`,
-          status: "Chờ duyệt",
-          createdAt: new Date().toLocaleString("vi-VN")
-        });
-        saveState();
-        closeModal("modal-deposit");
-        showToast("Đã gửi yêu cầu nạp tiền! Kiểm tra tại mục Đơn hàng.", "success");
-      });
+      document.getElementById("btn-copy-dep-memo").addEventListener("click", () => copyText(document.getElementById("dep-memo").textContent));
+      document.getElementById("btn-confirm-deposit").addEventListener("click", submitDeposit);
 
-      // Orders modal events
-      document.getElementById("btn-open-orders").addEventListener("click", () => {
-        renderOrdersModalBody();
-        openModal("modal-orders");
-      });
-      document.getElementById("tab-my-orders").addEventListener("click", () => {
-        state.ordersTab = "orders";
-        renderOrdersModalBody();
-      });
-      document.getElementById("tab-my-deposits").addEventListener("click", () => {
-        state.ordersTab = "deposits";
-        renderOrdersModalBody();
-      });
+      document.getElementById("btn-open-orders").addEventListener("click", () => { renderOrdersModalBody(); openModal("modal-orders"); });
+      document.getElementById("tab-my-orders").addEventListener("click", () => { state.ordersTab = "orders"; renderOrdersModalBody(); });
+      document.getElementById("tab-my-deposits").addEventListener("click", () => { state.ordersTab = "deposits"; renderOrdersModalBody(); });
 
-      // Account modal events
-      document.getElementById("btn-open-account").addEventListener("click", () => {
-        const tier = getTier(state.totalDeposited);
-        document.getElementById("account-username-input").value = state.username;
-        document.getElementById("acc-balance").textContent = fmtVND(state.balance);
-        document.getElementById("acc-total-dep").textContent = fmtVND(state.totalDeposited);
-        document.getElementById("acc-tier").textContent = `${tier.name} (-${Math.round(tier.discount * 100)}%)`;
-        openModal("modal-account");
+      document.getElementById("btn-open-admin").addEventListener("click", async () => {
+        if (sb) await loadAdminData();
+        renderAdminModalBody();
+        openModal("modal-admin");
       });
+      document.getElementById("admin-tab-deposits").addEventListener("click", () => { state.adminTab = "deposits"; renderAdminModalBody(); });
+      document.getElementById("admin-tab-orders").addEventListener("click", () => { state.adminTab = "orders"; renderAdminModalBody(); });
+      document.getElementById("admin-tab-users").addEventListener("click", () => { state.adminTab = "users"; renderAdminModalBody(); });
+
+      document.getElementById("btn-open-account").addEventListener("click", openAccountModal);
+      document.getElementById("btn-auth-tab-login").addEventListener("click", () => {
+        state.authMode = "login";
+        document.getElementById("btn-auth-tab-login").className = "flex-1 py-1.5 rounded-lg bg-indigo-600 text-white font-semibold";
+        document.getElementById("btn-auth-tab-signup").className = "flex-1 py-1.5 rounded-lg text-slate-400 hover:text-white font-semibold";
+        document.getElementById("auth-username-wrap").classList.add("hidden");
+        document.getElementById("btn-auth-submit").textContent = "Đăng nhập";
+      });
+      document.getElementById("btn-auth-tab-signup").addEventListener("click", () => {
+        state.authMode = "signup";
+        document.getElementById("btn-auth-tab-signup").className = "flex-1 py-1.5 rounded-lg bg-indigo-600 text-white font-semibold";
+        document.getElementById("btn-auth-tab-login").className = "flex-1 py-1.5 rounded-lg text-slate-400 hover:text-white font-semibold";
+        document.getElementById("auth-username-wrap").classList.remove("hidden");
+        document.getElementById("btn-auth-submit").textContent = "Tạo tài khoản";
+      });
+      document.getElementById("btn-auth-submit").addEventListener("click", handleAuthSubmit);
       document.getElementById("btn-save-account").addEventListener("click", () => {
         const val = document.getElementById("account-username-input").value.trim().replace(/\s+/g, "");
         if (!val) return showToast("Tên tài khoản không được để trống", "error");
         state.username = val;
-        saveState();
-        renderHeaderAndStats();
+        saveDemoState();
+        renderAll();
         closeModal("modal-account");
         showToast("Đã cập nhật tài khoản!", "success");
       });
-
-      // Tu Vi modal
-      document.getElementById("btn-open-tiers").addEventListener("click", () => openModal("modal-tiers"));
-
-      // Affiliate copy
-      document.getElementById("btn-copy-aff").addEventListener("click", () => {
-        copyText(document.getElementById("aff-link-input").value);
+      document.getElementById("btn-logout").addEventListener("click", async () => {
+        if (sb) {
+          await sb.auth.signOut();
+          await syncFromSupabase();
+          closeModal("modal-account");
+          showToast("Đã đăng xuất!", "info");
+        } else {
+          showToast("Bạn đang ở chế độ Demo", "info");
+        }
       });
+
+      document.getElementById("btn-open-tiers").addEventListener("click", () => openModal("modal-tiers"));
+      document.getElementById("btn-copy-aff").addEventListener("click", () => copyText(document.getElementById("aff-link-input").value));
       document.getElementById("hero-affiliate-btn").addEventListener("click", () => {
         document.getElementById("aff-link-input").scrollIntoView({ behavior: "smooth", block: "center" });
       });
