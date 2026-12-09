@@ -848,4 +848,286 @@
         btn.addEventListener("click", () => {
           state.selectedServer = state.selectedService.servers.find(sv => sv.id === btn.dataset.svId);
           const qtyInput = document.getElementById("order-qty");
-          if (Number(qtyInput.value) < state.selectedServer.min) qtyInput.value = state
+          if (Number(qtyInput.value) < state.selectedServer.min) qtyInput.value = state.selectedServer.min;
+          renderOrderServers();
+          updateOrderPrice();
+        });
+      });
+    }
+
+    function calcOrderTotal() {
+      if (!state.selectedServer) return 0;
+      const qty = Math.max(0, Number(document.getElementById("order-qty").value) || 0);
+      const tier = getTier(state.totalDeposited);
+      const raw = (qty / 1000) * state.selectedServer.pricePer1k;
+      return Math.round(raw * (1 - tier.discount));
+    }
+
+    function updateOrderPrice() {
+      const total = calcOrderTotal();
+      document.getElementById("order-total-price").textContent = fmtVND(total);
+      if (state.qrVisibleForOrder) refreshOrderQR(total);
+    }
+
+    function refreshOrderQR(total) {
+      const memo = `DON ${state.username} ${total}`;
+      document.getElementById("direct-qr-img").src = buildVietQRUrl(total, memo);
+      document.getElementById("qr-bank-name").textContent = SITE_CONFIG.bankId;
+      document.getElementById("qr-acc-no").textContent = SITE_CONFIG.accountNo;
+      document.getElementById("qr-acc-name").textContent = SITE_CONFIG.accountName;
+      document.getElementById("qr-amount").textContent = fmtVND(total);
+      document.getElementById("qr-memo").textContent = memo;
+    }
+
+    function submitOrder(paymentMethod) {
+      const link = document.getElementById("order-target-link").value.trim();
+      const qty = Number(document.getElementById("order-qty").value) || 0;
+      const sv = state.selectedServer;
+
+      if (!link) return showToast("Vui lòng nhập Link hoặc ID cần tăng!", "error");
+      if (qty < sv.min || qty > sv.max) return showToast(`Số lượng phải từ ${sv.min} đến ${sv.max}`, "error");
+
+      const total = calcOrderTotal();
+      if (paymentMethod === "wallet") {
+        if (state.balance < total) {
+          return showToast("Số dư ví không đủ! Hãy nạp thêm hoặc chọn Chuyển khoản đơn này.", "error");
+        }
+        state.balance -= total;
+      }
+
+      const newOrder = {
+        id: "ORD" + Date.now().toString().slice(-6),
+        serviceName: state.selectedService.name,
+        serverName: sv.name,
+        link,
+        qty,
+        total,
+        paymentMethod: paymentMethod === "wallet" ? "Ví trả trước" : "Chuyển khoản trực tiếp",
+        status: paymentMethod === "wallet" ? "Đang xử lý" : "Chờ Admin duyệt CK",
+        createdAt: new Date().toLocaleString("vi-VN")
+      };
+
+      state.orders.unshift(newOrder);
+      saveState();
+      renderHeaderAndStats();
+      closeModal("modal-order");
+      showToast(`Đã tạo đơn ${newOrder.id} thành công!`, "success");
+    }
+
+    // =========================================================================
+    // 7. LOGIC NẠP TIỀN & QUẢN LÝ ĐƠN HÀNG
+    // =========================================================================
+    function refreshDepositQR() {
+      const amt = Math.max(10000, Number(document.getElementById("deposit-amount").value) || 100000);
+      const memo = `NAP ${state.username}`;
+      document.getElementById("deposit-qr-img").src = buildVietQRUrl(amt, memo);
+      document.getElementById("dep-bank").textContent = SITE_CONFIG.bankId;
+      document.getElementById("dep-acc").textContent = SITE_CONFIG.accountNo;
+      document.getElementById("dep-name").textContent = SITE_CONFIG.accountName;
+      document.getElementById("dep-memo").textContent = memo;
+    }
+
+    function renderOrdersModalBody() {
+      const body = document.getElementById("orders-modal-body");
+      const tabOrders = document.getElementById("tab-my-orders");
+      const tabDeps = document.getElementById("tab-my-deposits");
+
+      if (state.ordersTab === "orders") {
+        tabOrders.className = "pb-2.5 font-semibold border-b-2 border-indigo-500 text-white";
+        tabDeps.className = "pb-2.5 font-medium border-b-2 border-transparent text-slate-400 hover:text-white";
+
+        if (!state.orders.length) {
+          body.innerHTML = `<div class="text-center py-10 text-slate-400 text-sm">Bạn chưa có đơn hàng nào.</div>`;
+          return;
+        }
+        body.innerHTML = state.orders.map(o => `
+          <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-2 text-sm">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-bold text-white">${o.id} — ${o.serviceName}</span>
+              <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full ${
+                o.status.includes("Hoàn thành") ? "bg-emerald-500/20 text-emerald-300" :
+                o.status.includes("Chờ") ? "bg-amber-500/20 text-amber-300" : "bg-indigo-500/20 text-indigo-300"
+              }">${o.status}</span>
+            </div>
+            <div class="text-xs text-slate-400 truncate">Server: ${o.serverName}</div>
+            <div class="text-xs text-slate-400 truncate">Link: <span class="text-slate-200">${o.link}</span></div>
+            <div class="flex items-center justify-between pt-1 text-xs text-slate-400">
+              <span>SL: <strong class="text-white">${o.qty.toLocaleString()}</strong> • ${o.paymentMethod}</span>
+              <strong class="text-emerald-400 text-sm">${fmtVND(o.total)}</strong>
+            </div>
+          </div>
+        `).join("");
+      } else {
+        tabDeps.className = "pb-2.5 font-semibold border-b-2 border-indigo-500 text-white";
+        tabOrders.className = "pb-2.5 font-medium border-b-2 border-transparent text-slate-400 hover:text-white";
+
+        if (!state.deposits.length) {
+          body.innerHTML = `<div class="text-center py-10 text-slate-400 text-sm">Chưa có yêu cầu nạp tiền nào.</div>`;
+          return;
+        }
+        body.innerHTML = state.deposits.map(d => `
+          <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-between gap-3 text-sm">
+            <div>
+              <div class="font-bold text-white">${d.id} • +${fmtVND(d.amount)}</div>
+              <div class="text-xs text-slate-400 mt-0.5">${d.createdAt} • Nội dung: ${d.memo}</div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full ${
+                d.status === "Đã duyệt" ? "bg-emerald-500/20 text-emerald-300" : "bg-amber-500/20 text-amber-300"
+              }">${d.status}</span>
+              ${d.status === "Chờ duyệt" ? `<button type="button" data-approve-dep="${d.id}" class="btn-demo-approve px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white">Duyệt thử</button>` : ""}
+            </div>
+          </div>
+        `).join("");
+
+        body.querySelectorAll(".btn-demo-approve").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const dep = state.deposits.find(x => x.id === btn.dataset.approveDep);
+            if (dep && dep.status === "Chờ duyệt") {
+              dep.status = "Đã duyệt";
+              state.balance += dep.amount;
+              state.totalDeposited += dep.amount;
+              saveState();
+              renderHeaderAndStats();
+              renderOrdersModalBody();
+              showToast(`Đã cộng ${fmtVND(dep.amount)} vào ví (Demo)!`, "success");
+            }
+          });
+        });
+      }
+    }
+
+    function openModal(id) { document.getElementById(id).classList.remove("hidden"); }
+    function closeModal(id) { document.getElementById(id).classList.add("hidden"); }
+
+    // =========================================================================
+    // 8. KHỞI TẠO & GẮN SỰ KIỆN
+    // =========================================================================
+    document.addEventListener("DOMContentLoaded", () => {
+      loadState();
+      renderHeaderAndStats();
+      renderCategories();
+      renderServices();
+      lucide.createIcons();
+
+      // Search
+      const handleSearch = (val) => {
+        state.searchQuery = val;
+        renderServices();
+      };
+      document.getElementById("global-search").addEventListener("input", (e) => handleSearch(e.target.value));
+      document.getElementById("mobile-search").addEventListener("input", (e) => handleSearch(e.target.value));
+      document.getElementById("btn-reset-filter").addEventListener("click", () => {
+        state.activeCategory = "Tất cả";
+        state.searchQuery = "";
+        document.getElementById("global-search").value = "";
+        document.getElementById("mobile-search").value = "";
+        renderCategories();
+        renderServices();
+      });
+
+      // Ctrl + K focus search
+      document.addEventListener("keydown", (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+          e.preventDefault();
+          document.getElementById("global-search").focus();
+        }
+      });
+
+      // Close modal buttons
+      document.querySelectorAll("[data-close]").forEach(btn => {
+        btn.addEventListener("click", () => closeModal(btn.dataset.close));
+      });
+
+      // Order modal events
+      document.getElementById("order-qty").addEventListener("input", updateOrderPrice);
+      document.getElementById("btn-pay-wallet").addEventListener("click", () => submitOrder("wallet"));
+      document.getElementById("btn-pay-qr").addEventListener("click", () => {
+        if (!state.qrVisibleForOrder) {
+          state.qrVisibleForOrder = true;
+          refreshOrderQR(calcOrderTotal());
+          document.getElementById("direct-qr-box").classList.remove("hidden");
+          document.getElementById("btn-pay-qr-label").textContent = "Tôi đã chuyển khoản";
+        } else {
+          submitOrder("qr");
+        }
+      });
+      document.getElementById("btn-copy-order-memo").addEventListener("click", () => {
+        copyText(document.getElementById("qr-memo").textContent);
+      });
+
+      // Deposit modal events
+      const openDeposit = () => { refreshDepositQR(); openModal("modal-deposit"); };
+      document.getElementById("btn-open-deposit").addEventListener("click", openDeposit);
+      document.getElementById("hero-deposit-btn").addEventListener("click", openDeposit);
+      document.getElementById("deposit-amount").addEventListener("input", refreshDepositQR);
+      document.querySelectorAll(".amt-preset").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.getElementById("deposit-amount").value = btn.dataset.amt;
+          refreshDepositQR();
+        });
+      });
+      document.getElementById("btn-copy-dep-memo").addEventListener("click", () => {
+        copyText(document.getElementById("dep-memo").textContent);
+      });
+      document.getElementById("btn-confirm-deposit").addEventListener("click", () => {
+        const amt = Math.max(10000, Number(document.getElementById("deposit-amount").value) || 100000);
+        state.deposits.unshift({
+          id: "DEP" + Date.now().toString().slice(-5),
+          amount: amt,
+          memo: `NAP ${state.username}`,
+          status: "Chờ duyệt",
+          createdAt: new Date().toLocaleString("vi-VN")
+        });
+        saveState();
+        closeModal("modal-deposit");
+        showToast("Đã gửi yêu cầu nạp tiền! Kiểm tra tại mục Đơn hàng.", "success");
+      });
+
+      // Orders modal events
+      document.getElementById("btn-open-orders").addEventListener("click", () => {
+        renderOrdersModalBody();
+        openModal("modal-orders");
+      });
+      document.getElementById("tab-my-orders").addEventListener("click", () => {
+        state.ordersTab = "orders";
+        renderOrdersModalBody();
+      });
+      document.getElementById("tab-my-deposits").addEventListener("click", () => {
+        state.ordersTab = "deposits";
+        renderOrdersModalBody();
+      });
+
+      // Account modal events
+      document.getElementById("btn-open-account").addEventListener("click", () => {
+        const tier = getTier(state.totalDeposited);
+        document.getElementById("account-username-input").value = state.username;
+        document.getElementById("acc-balance").textContent = fmtVND(state.balance);
+        document.getElementById("acc-total-dep").textContent = fmtVND(state.totalDeposited);
+        document.getElementById("acc-tier").textContent = `${tier.name} (-${Math.round(tier.discount * 100)}%)`;
+        openModal("modal-account");
+      });
+      document.getElementById("btn-save-account").addEventListener("click", () => {
+        const val = document.getElementById("account-username-input").value.trim().replace(/\s+/g, "");
+        if (!val) return showToast("Tên tài khoản không được để trống", "error");
+        state.username = val;
+        saveState();
+        renderHeaderAndStats();
+        closeModal("modal-account");
+        showToast("Đã cập nhật tài khoản!", "success");
+      });
+
+      // Tu Vi modal
+      document.getElementById("btn-open-tiers").addEventListener("click", () => openModal("modal-tiers"));
+
+      // Affiliate copy
+      document.getElementById("btn-copy-aff").addEventListener("click", () => {
+        copyText(document.getElementById("aff-link-input").value);
+      });
+      document.getElementById("hero-affiliate-btn").addEventListener("click", () => {
+        document.getElementById("aff-link-input").scrollIntoView({ behavior: "smooth", block: "center" });
+      });
+    });
+  </script>
+</body>
+</html>
